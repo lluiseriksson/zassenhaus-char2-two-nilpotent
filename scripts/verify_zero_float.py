@@ -767,6 +767,37 @@ def verify_theorem5_n3_exhaustive() -> dict:
     def mat_vec(M, v):
         return [xor_list([z3.And(M[r][c], v[c]) for c in range(4)]) for r in range(4)]
 
+    def proj_functionals_f2(B_vecs: list[int], C_cols: list[int]) -> list[int]:
+        """Return 4 bitmasks ell_0..ell_3 over GF(2) with ell_t(v_{C[s]}) = delta_{ts}, ell_t(B_m) = 0."""
+        cols = [1 << c for c in C_cols] + list(B_vecs)
+        assert len(cols) == dim
+        # Build augmented rows [M | I] where M[r, j] = (cols[j] >> r) & 1
+        aug = []
+        for r in range(dim):
+            row = sum((((cols[j] >> r) & 1) << j) for j in range(dim))
+            aug.append((row, 1 << r))
+        # Gauss-Jordan elimination over GF(2)
+        for col in range(dim):
+            piv_r = None
+            for r in range(col, dim):
+                if (aug[r][0] >> col) & 1:
+                    piv_r = r
+                    break
+            assert piv_r is not None, "Matrix not invertible"
+            aug[col], aug[piv_r] = aug[piv_r], aug[col]
+            pm, pi = aug[col]
+            for r in range(dim):
+                if r != col and ((aug[r][0] >> col) & 1):
+                    aug[r] = (aug[r][0] ^ pm, aug[r][1] ^ pi)
+        ell = [aug[t][1] for t in range(4)]
+        # Verify ell_t(v_{C[s]}) == delta_{ts} and ell_t(B_m) == 0
+        for t in range(4):
+            for s_i, c in enumerate(C_cols):
+                assert ((ell[t] >> c) & 1) == (1 if t == s_i else 0)
+            for bv in B_vecs:
+                assert ((ell[t] & bv).bit_count() & 1) == 0
+        return ell
+
     comp_checks = []
     for cl, B, bfmt in nilp_subs:
         chosen = None
@@ -775,6 +806,7 @@ def verify_theorem5_n3_exhaustive() -> dict:
                 chosen = list(C)
                 break
         assert chosen is not None
+        ell_masks = proj_functionals_f2(list(B), chosen)
         s = z3.Solver()
         X = [[z3.Bool(f"x_{t}_{m}") for m in range(6)] for t in range(4)]
         A = []
@@ -790,7 +822,10 @@ def verify_theorem5_n3_exhaustive() -> dict:
         for i in range(4):
             for j in range(i + 1, 4):
                 w = z3_br(A[i], A[j], br_t, dim)
-                alpha = [w[chosen[t]] for t in range(4)]
+                alpha = [
+                    xor_list([w[c] for c in range(dim) if (ell_masks[t] >> c) & 1])
+                    for t in range(4)
+                ]
                 for t in range(4):
                     ad[i][t][j] = alpha[t]
                     ad[j][t][i] = alpha[t]
@@ -872,6 +907,7 @@ def verify_theorem5_n3_exhaustive() -> dict:
                 chosen = list(C)
                 break
         assert chosen is not None
+        ell_masks = proj_functionals_f2(list(B), chosen)
         s = z3.Solver()
         X = [
             [(z3.Bool(f"x_{t}_{m}_0"), z3.Bool(f"x_{t}_{m}_1")) for m in range(6)]
@@ -890,7 +926,10 @@ def verify_theorem5_n3_exhaustive() -> dict:
         for i in range(4):
             for j in range(i + 1, 4):
                 w = f4_br(A[i], A[j])
-                alpha = [w[chosen[t]] for t in range(4)]
+                alpha = [
+                    f4_xor([w[c] for c in range(dim) if (ell_masks[t] >> c) & 1])
+                    for t in range(4)
+                ]
                 for t in range(4):
                     ad[i][t][j] = alpha[t]
                     ad[j][t][i] = alpha[t]
