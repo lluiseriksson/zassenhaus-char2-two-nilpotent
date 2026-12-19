@@ -1,0 +1,14 @@
+name = "zassenhaus-char2"
+defaultTargets = ["ZassenhausChar2", "AuditAxioms"]
+
+[[lean_lib]]
+name = "ZassenhausChar2"
+leanOptions = [
+  { name = "warningAsError", value = true }
+]
+
+[[lean_lib]]
+name = "AuditAxioms"
+leanOptions = [
+  { name = "warningAsError", value = true }
+]

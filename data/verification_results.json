@@ -1,0 +1,346 @@
+{
+  "ast_audit": {
+    "verify_zero_float_py": [
+      0,
+      0,
+      0
+    ],
+    "zassenhaus_char2_py": [
+      0,
+      0,
+      0
+    ]
+  },
+  "theorem1": {
+    "2": {
+      "codim_derived": 2,
+      "dim_W1p": 3,
+      "dim_env": 5,
+      "faithful_rank": 5,
+      "jacobi_verified": true,
+      "nonzero_squares": [
+        [
+          "e_-1",
+          "d_1"
+        ],
+        [
+          "e_0",
+          "e_0"
+        ],
+        [
+          "e_1",
+          "e_2"
+        ]
+      ]
+    },
+    "3": {
+      "codim_derived": 3,
+      "dim_W1p": 7,
+      "dim_env": 10,
+      "faithful_rank": 10,
+      "jacobi_verified": true,
+      "nonzero_squares": [
+        [
+          "e_-1",
+          "d_1"
+        ],
+        [
+          "e_0",
+          "e_0"
+        ],
+        [
+          "e_1",
+          "e_2"
+        ],
+        [
+          "e_3",
+          "e_6"
+        ],
+        [
+          "d_1",
+          "d_2"
+        ]
+      ]
+    },
+    "4": {
+      "codim_derived": 4,
+      "dim_W1p": 15,
+      "dim_env": 19,
+      "faithful_rank": 19,
+      "jacobi_verified": true,
+      "nonzero_squares": [
+        [
+          "e_-1",
+          "d_1"
+        ],
+        [
+          "e_0",
+          "e_0"
+        ],
+        [
+          "e_1",
+          "e_2"
+        ],
+        [
+          "e_3",
+          "e_6"
+        ],
+        [
+          "e_7",
+          "e_14"
+        ],
+        [
+          "d_1",
+          "d_2"
+        ],
+        [
+          "d_2",
+          "d_3"
+        ]
+      ]
+    },
+    "5": {
+      "codim_derived": 5,
+      "dim_W1p": 31,
+      "dim_env": 36,
+      "faithful_rank": 36,
+      "jacobi_verified": false,
+      "nonzero_squares": [
+        [
+          "e_-1",
+          "d_1"
+        ],
+        [
+          "e_0",
+          "e_0"
+        ],
+        [
+          "e_1",
+          "e_2"
+        ],
+        [
+          "e_3",
+          "e_6"
+        ],
+        [
+          "e_7",
+          "e_14"
+        ],
+        [
+          "e_15",
+          "e_30"
+        ],
+        [
+          "d_1",
+          "d_2"
+        ],
+        [
+          "d_2",
+          "d_3"
+        ],
+        [
+          "d_3",
+          "d_4"
+        ]
+      ]
+    }
+  },
+  "theorem2": {
+    "n2_census_F2": {
+      "all_dim3_contain_e0": true,
+      "num_dim2_nilp": 15,
+      "num_dim3_nilp": 1,
+      "num_dim4_nilp": 0,
+      "pairs_3_2": 6,
+      "pairs_3_3": 0,
+      "petravchuk_verified": true
+    },
+    "w1p_checks": {
+      "2": {
+        "dim": 3,
+        "shift_verified": true
+      },
+      "3": {
+        "dim": 7,
+        "shift_verified": true
+      },
+      "4": {
+        "dim": 15,
+        "shift_verified": true
+      },
+      "5": {
+        "dim": 31,
+        "shift_verified": true
+      }
+    }
+  },
+  "theorem3": {
+    "2": {
+      "class_L0": 2,
+      "class_Lp": 1,
+      "dim_L": 5,
+      "dim_L0": 3,
+      "dim_Lp": 2,
+      "iso_threshold": 2,
+      "omega_rank_L": 4,
+      "omega_rank_L0": 2,
+      "omega_rank_L1": 2
+    },
+    "3": {
+      "K_lambda_iso_L0_verified": true,
+      "K_lambda_omega_rank_2_verified": true,
+      "L1_K_lambda_omega_J_verified": true,
+      "class_L0": 4,
+      "class_Lp": 3,
+      "dim_L": 10,
+      "dim_L0": 6,
+      "dim_Lp": 6,
+      "iso_threshold": 3,
+      "omega_rank_L": 6,
+      "omega_rank_L0": 2,
+      "omega_rank_L1": 4
+    },
+    "4": {
+      "K_lambda_iso_L0_verified": true,
+      "K_lambda_omega_rank_2_verified": true,
+      "L1_K_lambda_omega_J_verified": true,
+      "class_L0": 8,
+      "class_Lp": 5,
+      "dim_L": 19,
+      "dim_L0": 11,
+      "dim_Lp": 14,
+      "iso_threshold": 5,
+      "omega_rank_L": 10,
+      "omega_rank_L0": 2,
+      "omega_rank_L1": 8
+    },
+    "5": {
+      "K_lambda_iso_L0_verified": true,
+      "K_lambda_omega_rank_2_verified": true,
+      "L1_K_lambda_omega_J_verified": true,
+      "class_L0": 16,
+      "class_Lp": 7,
+      "dim_L": 36,
+      "dim_L0": 20,
+      "dim_Lp": 30,
+      "iso_threshold": 9,
+      "omega_rank_L": 18,
+      "omega_rank_L0": 2,
+      "omega_rank_L1": 16
+    },
+    "6": {
+      "class_L0": 32,
+      "class_Lp": 9,
+      "dim_L": 69,
+      "dim_L0": 37,
+      "dim_Lp": 62,
+      "iso_threshold": 17,
+      "omega_rank_L": 34,
+      "omega_rank_L0": 2,
+      "omega_rank_L1": 32
+    }
+  },
+  "theorem4": {
+    "branch1_all_10_eqs_zero": true,
+    "branch1_charpoly": "x^3 + c1^4*x + c3^2",
+    "branch2_M3": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        0
+      ]
+    ],
+    "branch2_S_det": 1,
+    "branch2_all_10_eqs_zero": true,
+    "branch2_charpoly": "x^6 + x^3",
+    "branch2_eigenvector_verified": true,
+    "branch2_tr_M3": 1,
+    "scaling_automorphism_verified": true
+  },
+  "theorem5": {
+    "F2_decomposition_exists": false,
+    "F2_dim4_has_em1_exists": true,
+    "F2_dim5_has_em1_exists": false,
+    "F2_dim6_has_em1_exists": false,
+    "F2_dim6_nilp_complement_checks": [
+      {
+        "basis": [
+          "e_0",
+          "e_2",
+          "e_4",
+          "e_6",
+          "d_1",
+          "d_2"
+        ],
+        "class": 4,
+        "comp_cols": [
+          "e_-1",
+          "e_1",
+          "e_3",
+          "e_5"
+        ],
+        "nilp_complement_exists": false
+      },
+      {
+        "basis": [
+          "e_1",
+          "e_2",
+          "e_3",
+          "e_4",
+          "e_5",
+          "e_6"
+        ],
+        "class": 3,
+        "comp_cols": [
+          "e_-1",
+          "e_0",
+          "d_1",
+          "d_2"
+        ],
+        "nilp_complement_exists": false
+      },
+      {
+        "basis": [
+          "e_0 + e_5",
+          "e_1 + d_2",
+          "e_2",
+          "e_3 + d_1",
+          "e_4",
+          "e_6"
+        ],
+        "class": 4,
+        "comp_cols": [
+          "e_-1",
+          "e_0",
+          "e_1",
+          "e_3"
+        ],
+        "nilp_complement_exists": false
+      }
+    ],
+    "F2_max_nilp_dim": 6,
+    "F2_nilp_toral": [
+      "e_0",
+      "e_0 + e_5"
+    ],
+    "F2_num_closed_dim6_avoid_em1": 21,
+    "F2_num_nilp_dim6_avoid_em1": 3,
+    "F2_num_toral": 16,
+    "F4_K0_K1_Lp_complement_exists": false,
+    "F4_dim5_has_em1_exists": false,
+    "F4_dim6_has_em1_exists": false,
+    "F4_max_nilp_dim": 6,
+    "F4_num_nilp_toral_formula": 4,
+    "F4_num_toral_formula": 256
+  }
+}
