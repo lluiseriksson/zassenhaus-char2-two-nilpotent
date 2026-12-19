@@ -5,7 +5,7 @@
     and Their 2-Envelopes (Lluis Eriksson, 2026).
 
   Zero Mathlib dependencies. Zero sorry. Zero native_decide.
-  All theorems verified to use at most {propext, Quot.sound}.
+  All 60 audited declarations are free of sorryAx, Lean.ofReduceBool, and Lean.trustCompiler (57 use at most {propext, Quot.sound}; 3 also use Classical.choice).
 -/
 
 namespace ZassenhausChar2

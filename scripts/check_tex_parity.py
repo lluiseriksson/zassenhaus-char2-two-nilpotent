@@ -84,7 +84,12 @@ def main() -> None:
     assert data["theorem5"]["F2_num_toral"] == 16
     assert data["theorem5"]["F4_num_toral_formula"] == 256
     assert "exactly $21$ closed $6$-dimensional subalgebras" in tex
-    assert "Exactly $3$ of these are nilpotent" in tex
+    assert "exactly $3$ are nilpotent" in tex
+    assert "Question~3" in tex
+    assert "KrutovLebedev2018" in tex
+    assert "LancellottiWeigel2015" in tex
+    assert "1023 & 1835 & 691 & 135 & 33 & 3 & 0" in tex
+    assert "512 & 1056 & 224 & 8 & 0 & 0 & 0" in tex
 
     print("check_tex_parity.py: ALL CHECKS PASSED (table cells + text parity + formatting)")
 

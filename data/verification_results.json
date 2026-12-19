@@ -195,10 +195,15 @@
       "dim_L": 10,
       "dim_L0": 6,
       "dim_Lp": 6,
+      "dim_pi_V_K0": 2,
+      "dim_pi_V_K1": 4,
       "iso_threshold": 3,
+      "ker_omega_dim": 4,
+      "ker_omega_verified": true,
       "omega_rank_L": 6,
       "omega_rank_L0": 2,
-      "omega_rank_L1": 4
+      "omega_rank_L1": 4,
+      "omega_tilde_verified": true
     },
     "4": {
       "K_lambda_iso_L0_verified": true,
@@ -209,10 +214,15 @@
       "dim_L": 19,
       "dim_L0": 11,
       "dim_Lp": 14,
+      "dim_pi_V_K0": 2,
+      "dim_pi_V_K1": 5,
       "iso_threshold": 5,
+      "ker_omega_dim": 9,
+      "ker_omega_verified": true,
       "omega_rank_L": 10,
       "omega_rank_L0": 2,
-      "omega_rank_L1": 8
+      "omega_rank_L1": 8,
+      "omega_tilde_verified": true
     },
     "5": {
       "K_lambda_iso_L0_verified": true,
@@ -223,10 +233,15 @@
       "dim_L": 36,
       "dim_L0": 20,
       "dim_Lp": 30,
+      "dim_pi_V_K0": 2,
+      "dim_pi_V_K1": 6,
       "iso_threshold": 9,
+      "ker_omega_dim": 18,
+      "ker_omega_verified": true,
       "omega_rank_L": 18,
       "omega_rank_L0": 2,
-      "omega_rank_L1": 16
+      "omega_rank_L1": 16,
+      "omega_tilde_verified": true
     },
     "6": {
       "class_L0": 32,
@@ -265,6 +280,9 @@
     "branch2_charpoly": "x^6 + x^3",
     "branch2_eigenvector_verified": true,
     "branch2_tr_M3": 1,
+    "n3_allfields_CW_abelian_verified": true,
+    "n3_allfields_h_sq_e0_verified": true,
+    "n3_allfields_phi_equations_verified": true,
     "scaling_automorphism_verified": true
   },
   "theorem5": {
@@ -329,6 +347,24 @@
       }
     ],
     "F2_max_nilp_dim": 6,
+    "F2_nilp_census_all": {
+      "1": 1023,
+      "2": 1835,
+      "3": 691,
+      "4": 135,
+      "5": 33,
+      "6": 3,
+      "7": 0
+    },
+    "F2_nilp_census_with_em1": {
+      "1": 512,
+      "2": 1056,
+      "3": 224,
+      "4": 8,
+      "5": 0,
+      "6": 0,
+      "7": 0
+    },
     "F2_nilp_toral": [
       "e_0",
       "e_0 + e_5"
@@ -337,10 +373,18 @@
     "F2_num_nilp_dim6_avoid_em1": 3,
     "F2_num_toral": 16,
     "F4_K0_K1_Lp_complement_exists": false,
-    "F4_dim5_has_em1_exists": false,
-    "F4_dim6_has_em1_exists": false,
-    "F4_max_nilp_dim": 6,
     "F4_num_nilp_toral_formula": 4,
-    "F4_num_toral_formula": 256
+    "F4_num_toral_formula": 256,
+    "f4_defining_poly": "w^2 + w + 1 = 0",
+    "solver_encoding": "normalizer_extension_and_direct_complement",
+    "solver_statuses": {
+      "F2_comp_cl3_1": "unsat",
+      "F2_comp_cl4_0": "unsat",
+      "F2_comp_cl4_2": "unsat",
+      "F4_comp_cl3_e_1": "unsat",
+      "F4_comp_cl4_e_0": "unsat",
+      "F4_comp_cl4_e_0 + ": "unsat"
+    },
+    "z3_version": "5.5.0"
   }
 }

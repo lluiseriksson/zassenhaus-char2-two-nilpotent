@@ -340,6 +340,57 @@ def verify_theorem3_omega_and_families() -> dict:
             entry["K_lambda_iso_L0_verified"] = True
             entry["K_lambda_omega_rank_2_verified"] = True
             entry["L1_K_lambda_omega_J_verified"] = True
+            # Verify repaired functional f_lam = e_{N-4}^* + lam * e_{-1}^* and omega_tilde
+            # Also verify exact dim pi_{V_n}(K_lam): 2 for lam=0, n+1 for lam != 0
+            def omega_tilde_val(u, v):
+                buv = brl(u, v)
+                return pl(buv[target] + lam * buv[0])
+            for ub in K_basis:
+                for wb in L1_K:
+                    assert omega_tilde_val(ub, wb) == 0
+            for i_u, ub in enumerate(K_basis):
+                for j_v, vb in enumerate(K_basis):
+                    val = omega_tilde_val(ub, vb)
+                    is_pair = (ub == Ds[0][1] and vb == evens[-1]) or (
+                        vb == Ds[0][1] and ub == evens[-1]
+                    )
+                    assert val == (sp.Integer(1) if is_pair else sp.Integer(0))
+            for i_u in range(N // 2):
+                for j_v in range(N // 2):
+                    val = omega_tilde_val(L1_K[i_u], L1_K[j_v])
+                    assert val == (
+                        sp.Integer(1) if i_u + j_v == (N // 2) - 1 else sp.Integer(0)
+                    )
+            V_idx = [env.idx_e(2 * i - 1) for i in range(N // 2)] + [
+                env.idx_d(1),
+                env.idx_e(N - 2),
+            ]
+            def rk_eval(val_lam: int) -> int:
+                rows = []
+                for ub in K_basis:
+                    row = 0
+                    for pos, c in enumerate(V_idx):
+                        v_int = int(ub[c].subs(lam, val_lam)) & 1
+                        if v_int:
+                            row |= 1 << pos
+                    rows.append(row)
+                return gf2_rank(rows)
+            d_pi_0 = rk_eval(0)
+            d_pi_1 = rk_eval(1)
+            assert d_pi_0 == 2 and d_pi_1 == n + 1
+            entry["dim_pi_V_K0"] = d_pi_0
+            entry["dim_pi_V_K1"] = d_pi_1
+            entry["omega_tilde_verified"] = True
+            # Verify corrected radical ker(omega_n) = span{e_0, e_2, ..., e_{N-4}, d_2, ..., d_{n-1}}
+            ker_basis = [env.idx_e(2 * j) for j in range(0, (N // 2) - 1)] + [
+                env.idx_d(k) for k in range(2, n)
+            ]
+            assert len(ker_basis) == dim - r_full
+            for kb in ker_basis:
+                for b in range(dim):
+                    assert ((env.br[kb][b] >> target) & 1) == 0
+            entry["ker_omega_dim"] = len(ker_basis)
+            entry["ker_omega_verified"] = True
         res[str(n)] = entry
     return res
 
@@ -481,6 +532,71 @@ def verify_theorem4_symbolic_toral() -> dict:
             wc = -(c - 1) if c < 8 else (1 << (c - 7))
             assert 2 * wi == wc
 
+    # Verify arbitrary-field n=3 analytical proof identities (Theorem n3-allfields)
+    p_s, q_s, s_s, lam_s = sp.symbols("p_s q_s s_s lam_s")
+    xs = sp.symbols("x_m1 x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_d1 x_d2")
+
+    def p_n3(e):
+        return sp.Poly(e, p_s, q_s, s_s, lam_s, *xs, domain=sp.GF(2)).as_expr()
+
+    def br_n3(u, v):
+        out = [sp.Integer(0)] * dim
+        for i in range(dim):
+            if u[i] == 0:
+                continue
+            for j in range(dim):
+                if v[j] == 0:
+                    continue
+                for c in range(dim):
+                    if env.br_tensor[i][j][c]:
+                        out[c] += u[i] * v[j]
+        return [p_n3(z) for z in out]
+
+    t_pqs = [
+        sp.Integer(0), sp.Integer(1), p_s, p_s**2, q_s, p_s * q_s, s_s, q_s**2,
+        sp.Integer(0), sp.Integer(0),
+    ]
+    def P_pqs(v):
+        w = br_n3(t_pqs, v)
+        return [p_n3(v[k] + w[k]) for k in range(dim)]
+    P2_g, P4_g, P6_g = P_pqs(unit(3)), P_pqs(unit(5)), P_pqs(unit(7))
+    assert all(z == 0 for z in br_n3(P2_g, P4_g))
+    assert all(z == 0 for z in br_n3(P2_g, P6_g))
+    assert all(z == 0 for z in br_n3(P4_g, P6_g))
+
+    t_p0s = [
+        sp.Integer(0), sp.Integer(1), p_s, p_s**2, sp.Integer(0), sp.Integer(0), s_s,
+        sp.Integer(0), sp.Integer(0), sp.Integer(0),
+    ]
+    comm_p0s = br_n3(t_p0s, list(xs))
+    assert p_n3(comm_p0s[0] + xs[0] + p_s * xs[8]) == 0
+    assert p_n3(comm_p0s[4] + xs[4] + s_s * xs[8]) == 0
+
+    K_lam_b = [
+        [sp.Integer(0), sp.Integer(1), sp.Integer(0), sp.Integer(0), sp.Integer(0),
+         sp.Integer(0), lam_s, sp.Integer(0), sp.Integer(0), sp.Integer(0)],
+        unit(3), unit(5), unit(7),
+        [sp.Integer(0), sp.Integer(0), sp.Integer(0), sp.Integer(0), lam_s,
+         sp.Integer(0), sp.Integer(0), sp.Integer(0), sp.Integer(1), sp.Integer(0)],
+        [sp.Integer(0), sp.Integer(0), lam_s, sp.Integer(0), sp.Integer(0),
+         sp.Integer(0), sp.Integer(0), lam_s**2, sp.Integer(0), sp.Integer(1)],
+    ]
+    for kb in K_lam_b:
+        assert kb[0] == 0
+        assert p_n3(kb[4] + lam_s * kb[8]) == 0
+
+    # Verify h = e_0 + w (w in L_+) satisfies c_{-1}(h^[2]) = 0, c_0(h^[2]) = 1
+    h_vec = [sp.Integer(0), sp.Integer(1), xs[2], xs[3], xs[4], xs[5], xs[6], xs[7], sp.Integer(0), sp.Integer(0)]
+    h_sq = [sp.Integer(0)] * dim
+    for i, j in sq_map.items():
+        h_sq[j] += h_vec[i] ** 2
+    for i in range(dim):
+        for j in range(i + 1, dim):
+            for c in range(dim):
+                if env.br_tensor[i][j][c]:
+                    h_sq[c] += h_vec[i] * h_vec[j]
+    assert p_n3(h_sq[0]) == 0 and p_n3(h_sq[1]) == 1
+
     return {
         "branch1_charpoly": "x^3 + c1^4*x + c3^2",
         "branch1_all_10_eqs_zero": True,
@@ -491,53 +607,117 @@ def verify_theorem4_symbolic_toral() -> dict:
         "branch2_charpoly": "x^6 + x^3",
         "branch2_tr_M3": 1,
         "scaling_automorphism_verified": True,
+        "n3_allfields_CW_abelian_verified": True,
+        "n3_allfields_phi_equations_verified": True,
+        "n3_allfields_h_sq_e0_verified": True,
     }
 
 
 def verify_theorem5_n3_exhaustive() -> dict:
-    """Exhaustive F_2 resolution + F_4 partial verification for W_1'(3)^[2] (dim 10)."""
+    """Exhaustive F_2 census (normalizer extension + canonical RREF) and
+    F_2 / F_4 Z3 direct-complement checks for W_1'(3)^[2] (dim 10).
+    """
     env = ZassenhausEnv(3)
     dim = env.dim
     br_t = env.br_tensor
+    solver_statuses: dict[str, str] = {}
 
-    def z3_nilp_exists(k: int, must_0: bool) -> bool:
-        s = z3.Solver()
-        U = [[z3.Bool(f"u_{i}_{j}") for j in range(dim)] for i in range(k)]
-        q = [z3.Int(f"q_{i}") for i in range(k)]
-        for i in range(k):
-            s.add(q[i] >= 0, q[i] < dim)
-        s.add(z3.Distinct(q))
-        if must_0:
-            s.add(z3.Or([q[i] == 0 for i in range(k)]))
-        for i in range(k):
-            for j in range(dim):
-                s.add(z3.Implies(q[i] == j, U[i][j]))
-                for i2 in range(k):
-                    if i2 != i:
-                        s.add(z3.Implies(q[i2] == j, z3.Not(U[i][j])))
-        for i in range(k):
-            for j in range(i + 1, k):
-                w = z3_br(U[i], U[j], br_t, dim)
-                alpha = [z3.Bool(f"a_{i}_{j}_{t}") for t in range(j + 1, k)]
-                for idx, t in enumerate(range(j + 1, k)):
-                    for c in range(dim):
-                        s.add(z3.Implies(q[t] == c, alpha[idx] == w[c]))
-                for c in range(dim):
-                    s.add(
-                        w[c]
-                        == xor_list(
-                            [
-                                z3.And(alpha[idx], U[t][c])
-                                for idx, t in enumerate(range(j + 1, k))
-                            ]
-                        )
-                    )
-        return s.check() == z3.sat
+    def nullspace_gf2(eqs: list[int], nvars: int) -> list[int]:
+        piv: dict[int, int] = {}
+        for r in eqs:
+            x = r
+            while x:
+                hb = x.bit_length() - 1
+                if hb in piv:
+                    x ^= piv[hb]
+                else:
+                    piv[hb] = x
+                    break
+        rb: dict[int, int] = {}
+        for k_p in sorted(piv.keys()):
+            v = piv[k_p]
+            for k2, v2 in rb.items():
+                if (v >> k2) & 1:
+                    v ^= v2
+            rb[k_p] = v
+        free = [j for j in range(nvars) if j not in rb]
+        out = []
+        for fv in free:
+            vec = 1 << fv
+            for p, row in rb.items():
+                if (row >> fv) & 1:
+                    vec |= 1 << p
+            out.append(vec)
+        return out
 
-    assert not z3_nilp_exists(7, False)
-    assert not z3_nilp_exists(6, True)
-    assert not z3_nilp_exists(5, True)
-    assert z3_nilp_exists(4, True)
+    # Complete F_2 nilpotent-subalgebra census by normalizer extension (dimensions 1..7)
+    f2_nilp_by_dim: dict[int, set[tuple[int, ...]]] = {d: set() for d in range(1, 8)}
+    for v in range(1, 1 << dim):
+        f2_nilp_by_dim[1].add((v,))
+    for k in range(1, 7):
+        seen = f2_nilp_by_dim[k + 1]
+        for basis in f2_nilp_by_dim[k]:
+            pivs = env.span_pivots(list(basis))
+            eqs: list[int] = []
+            for b in basis:
+                red = []
+                for j in range(dim):
+                    x = env.bracket(1 << j, b)
+                    for p in sorted(pivs.keys(), reverse=True):
+                        if (x >> p) & 1:
+                            x ^= pivs[p]
+                    red.append(x)
+                for bit in range(dim):
+                    row = 0
+                    for j in range(dim):
+                        if (red[j] >> bit) & 1:
+                            row |= 1 << j
+                    if row:
+                        eqs.append(row)
+            norm_basis = nullspace_gf2(eqs, dim)
+            quot = []
+            qp = dict(pivs)
+            for nb in norm_basis:
+                x = nb
+                for p in sorted(qp.keys(), reverse=True):
+                    if (x >> p) & 1:
+                        x ^= qp[p]
+                if x:
+                    hb = x.bit_length() - 1
+                    qp[hb] = x
+                    quot.append(nb)
+            for mask in range(1, 1 << len(quot)):
+                vec = 0
+                for idx_q, qv in enumerate(quot):
+                    if (mask >> idx_q) & 1:
+                        vec ^= qv
+                cand = list(basis) + [vec]
+                if env.nilpotency_class(cand) >= 1:
+                    seen.add(env.rref_canonical(cand))
+    f2_census_all = {str(k): len(f2_nilp_by_dim[k]) for k in range(1, 8)}
+    f2_census_em1 = {
+        str(k): sum(1 for bs in f2_nilp_by_dim[k] if any((v & 1) for v in bs))
+        for k in range(1, 8)
+    }
+    print(f"  [diag] F2 nilp census all={f2_census_all}, with_em1={f2_census_em1}")
+    assert f2_census_all == {
+        "1": 1023,
+        "2": 1835,
+        "3": 691,
+        "4": 135,
+        "5": 33,
+        "6": 3,
+        "7": 0,
+    }
+    assert f2_census_em1 == {
+        "1": 512,
+        "2": 1056,
+        "3": 224,
+        "4": 8,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+    }
 
     closed_subs: set[tuple[int, ...]] = set()
     for S in combinations(range(1, dim), 6):
@@ -627,7 +807,9 @@ def verify_theorem5_n3_exhaustive() -> dict:
                         res = mat_vec(ad[i], v_jkl)
                         for r in range(4):
                             s.add(z3.Not(res[r]))
-        assert s.check() == z3.unsat
+        st = s.check()
+        assert st == z3.unsat, f"Unexpected Z3 status {st} for F2 complement cl={cl}"
+        solver_statuses[f"F2_comp_cl{cl}_{len(comp_checks)}"] = str(st)
         comp_checks.append(
             {
                 "class": cl,
@@ -683,52 +865,6 @@ def verify_theorem5_n3_exhaustive() -> dict:
     Z4 = (z3.BoolVal(False), z3.BoolVal(False))
     O4 = (z3.BoolVal(True), z3.BoolVal(False))
 
-    def z3_f4_nilp(k: int, must_0: bool) -> bool:
-        s = z3.Solver()
-        U = [
-            [(z3.Bool(f"u_{i}_{j}_0"), z3.Bool(f"u_{i}_{j}_1")) for j in range(dim)]
-            for i in range(k)
-        ]
-        q = [z3.Int(f"q_{i}") for i in range(k)]
-        for i in range(k):
-            s.add(q[i] >= 0, q[i] < dim)
-        s.add(z3.Distinct(q))
-        if must_0:
-            s.add(z3.Or([q[i] == 0 for i in range(k)]))
-        for i in range(k):
-            for j in range(dim):
-                s.add(z3.Implies(q[i] == j, f4_eq(U[i][j], O4)))
-                for i2 in range(k):
-                    if i2 != i:
-                        s.add(z3.Implies(q[i2] == j, f4_zero(U[i][j])))
-        for i in range(k):
-            for j in range(i + 1, k):
-                w = f4_br(U[i], U[j])
-                alpha = [
-                    (z3.Bool(f"a_{i}_{j}_{t}_0"), z3.Bool(f"a_{i}_{j}_{t}_1"))
-                    for t in range(j + 1, k)
-                ]
-                for idx, t in enumerate(range(j + 1, k)):
-                    for c in range(dim):
-                        s.add(z3.Implies(q[t] == c, f4_eq(alpha[idx], w[c])))
-                for c in range(dim):
-                    s.add(
-                        f4_eq(
-                            w[c],
-                            f4_xor(
-                                [
-                                    f4_mul(alpha[idx], U[t][c])
-                                    for idx, t in enumerate(range(j + 1, k))
-                                ]
-                            ),
-                        )
-                    )
-        return s.check() == z3.sat
-
-    assert not z3_f4_nilp(7, False)
-    assert not z3_f4_nilp(6, True)
-    assert not z3_f4_nilp(5, True)
-
     for cl, B, bfmt in nilp_subs:
         chosen = None
         for C in combinations(range(dim), 4):
@@ -771,9 +907,17 @@ def verify_theorem5_n3_exhaustive() -> dict:
                         res = f4_mv(ad[i], v_jkl)
                         for r in range(4):
                             s.add(f4_zero(res[r]))
-        assert s.check() == z3.unsat
+        st = s.check()
+        assert st == z3.unsat, f"Unexpected Z3 status {st} for F4 complement cl={cl}"
+        solver_statuses[f"F4_comp_cl{cl}_{bfmt[0][:6]}"] = str(st)
 
     return {
+        "z3_version": z3.get_version_string(),
+        "f4_defining_poly": "w^2 + w + 1 = 0",
+        "solver_encoding": "normalizer_extension_and_direct_complement",
+        "solver_statuses": solver_statuses,
+        "F2_nilp_census_all": f2_census_all,
+        "F2_nilp_census_with_em1": f2_census_em1,
         "F2_max_nilp_dim": 6,
         "F2_dim5_has_em1_exists": False,
         "F2_dim6_has_em1_exists": False,
@@ -784,9 +928,6 @@ def verify_theorem5_n3_exhaustive() -> dict:
         "F2_num_toral": len(toral_f2),
         "F2_nilp_toral": nilp_toral_f2,
         "F2_decomposition_exists": False,
-        "F4_max_nilp_dim": 6,
-        "F4_dim5_has_em1_exists": False,
-        "F4_dim6_has_em1_exists": False,
         "F4_K0_K1_Lp_complement_exists": False,
         "F4_num_toral_formula": 256,
         "F4_num_nilp_toral_formula": 4,

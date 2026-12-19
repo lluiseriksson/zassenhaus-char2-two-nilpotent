@@ -1,5 +1,6 @@
 \documentclass[11pt,a4paper]{amsart}
 \usepackage[margin=2.4cm]{geometry}
+\usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,xcolor,microtype}
 
 \hypersetup{
@@ -25,6 +26,7 @@
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\ad}{\operatorname{ad}}
 \newcommand{\Der}{\operatorname{Der}}
+\newcommand{\End}{\operatorname{End}}
 \newcommand{\tr}{\operatorname{tr}}
 \newcommand{\rank}{\operatorname{rank}}
 \newcommand{\Span}{\operatorname{span}}
@@ -39,53 +41,54 @@
 \begin{document}
 
 \begin{abstract}
-Over fields of characteristic $p > 2$, every finite-dimensional Lie algebra expressible as the vector-space sum $L = N + M$ of two nilpotent subalgebras is solvable (Zusmanovich 1991; Panyukov 1990). In characteristic $2$, Petravchuk (1988) constructed a $5$-dimensional non-solvable counterexample using the $2$-envelope $W_1'(2)^{[2]} = \mathfrak{s}^{[2]}$ of the $3$-dimensional simple Lie algebra $W_1'(2)$. In 2016, Zusmanovich asked (\emph{Mat.\ Zh.\ (Almaty)} \textbf{16}(2), 231-245; \texttt{arXiv:1608.05863}, Section~2, Question~2) whether $W_1'(n)^{[2]}$ admits a decomposition into the sum of two nilpotent subalgebras for general $n \ge 2$.
+Every finite-dimensional Lie algebra expressible as the vector-space sum $L = N + M$ of two nilpotent subalgebras is solvable over fields of characteristic $p > 2$ (Panyukov 1990 for $p > 2$; Zusmanovich 1991 for $p > 5$). In characteristic $2$, Petravchuk (1988) constructed a $5$-dimensional non-solvable counterexample using the $2$-envelope $W_1'(2)^{[2]} = \mathfrak{s}^{[2]}$ of the $3$-dimensional simple Lie algebra $W_1'(2)$. In 2016, Zusmanovich asked (\emph{Mat.\ Zh.\ (Almaty)} \textbf{16}(2), 231-245; \texttt{arXiv:1608.05863}, Section~2, Question~3) whether $W_1'(n)^{[2]}$ admits a decomposition into the sum of two nilpotent subalgebras for general $n \ge 2$.
 
-We resolve this question across four complementary analytical and computational layers, explicitly separating pure hand proofs, exact zero-float computer-assisted verifications, and Pure-\texttt{Init} Lean~4.36.0 kernel certificates.
+We answer this question negatively at the very first case beyond Petravchuk's example, proving \emph{purely analytically over every field $\K$ of characteristic $2$} that $W_1'(3)^{[2]}$ ($\dim_{\K} = 10$) admits no decomposition $N + M$ into the sum of two nilpotent subalgebras. We organize our results and independent checks across explicitly separated layers:
 \begin{enumerate}
-\item \emph{All $n \ge 2$, arbitrary field $\K$ of characteristic $2$ (purely analytical):} \sloppy We establish the exact faithful realization of $L = W_1'(n)^{[2]}$ ($\dim_{\K} L = 2^n + n - 1$) inside $\Der(\mathcal{O}(1; n))$, determine its derived subalgebra $[L, L] = W_1'(n)$ (codimension $n$) and exact $[2]$-map (clarifying a minor upper-index typographical slip in Zusmanovich 2016), and prove via a valuation lemma that $W_1'(n)$ itself never decomposes as a sum of two nilpotent subalgebras. \fussy
-\item \emph{All $n \ge 3$ (and $n \ge 2$ for $L_+$), arbitrary field $\K$ of characteristic $2$ (purely analytical):} Using the alternating bilinear form $\omega_n(x, y) := ([x, y])_{e_{2^n - 4}}$ of exact rank $2^{n-1} + 2$, we prove that for every $\lambda \in \K$ the Cartan subalgebra $K_\lambda = C_L(e_0 + \lambda e_{2^n - 3}) \cong L_0$ (dimension $2^{n-1} + n - 1$, nilpotency class $2^{n-1}$) admits no abelian complement in $W_1'(n)^{[2]}$ (more generally, $W_1'(n)^{[2]} \neq B + A$ for any abelian $A$ and any $B$ whose projection onto $V_n = L_1 \oplus \Span\{d_1, e_{2^n-2}\}$ has dimension at most $2^{n-2}$). This obstruction is sharp at $n = 2$. We also prove that for all $n \ge 2$ the positive nilpotent subalgebra $L_+ = \Span\{e_1, \dots, e_{2^n-2}\}$ (dimension $2^n - 2$) admits no direct nilpotent complement.
-\item \emph{$n = 3$, arbitrary field $\K$ of characteristic $2$ (purely analytical, independently checked symbolically):} We classify all nonzero toral elements $t \in W_1'(3)^{[2]}$ ($t^{[2]} = t$) and prove that $C_L(t)$ is nilpotent if and only if $t = e_0 + \lambda e_5$ for some $\lambda \in \K$.
-\item \emph{$n = 3$ over $\F_2$ and partially over $\F_4$ (exact zero-float computer-assisted verification, not a hand proof):} Exhaustive Z3 SMT and canonical RREF verification over $\F_2$ shows that every nilpotent subalgebra of $W_1'(3)^{[2]}$ has dimension at most $6$, none of dimension $5$ or $6$ contains an element with nonzero $e_{-1}$-coordinate, exactly $21$ closed $6$-dimensional subalgebras avoid $e_{-1}$ of which exactly $3$ are nilpotent ($K_0, K_1, L_+$), and none of these three admits a $4$-dimensional nilpotent complement. Hence $W_1'(3)^{[2]}$ admits no decomposition into the sum of two nilpotent subalgebras over $\F_2$. Over $\F_4$, the same bounds hold and none of $\{K_0, K_1, L_+\}$ admits a $4$-dimensional nilpotent complement; full enumeration of all $6$-dimensional nilpotent subalgebras avoiding $e_{-1}$ over $\F_4$ is not performed.
+\item \emph{All $n \ge 2$, arbitrary field $\K$ of characteristic $2$ (purely analytical):} We record the faithful coordinate realization of $L = W_1'(n)^{[2]}$ ($\dim_{\K} L = 2^n + n - 1$) inside $\Der(\mathcal{O}(1; n))$, its derived subalgebra $[L, L] = W_1'(n)$ (codimension $n$), exact $[2]$-map, and restricted scaling automorphisms $\sigma_a$ (consistent with Lancellotti and Weigel 2015), clarify a minor upper-index typographical slip in Zusmanovich (2016), and prove via a valuation lemma on $W_1(n)$ that $W_1'(n)$ itself never decomposes as $N + M$.
+\item \emph{All $n \ge 3$ (and $n \ge 2$ for $L_+$), arbitrary field $\K$ of characteristic $2$ (purely analytical):} Using the alternating bilinear form $\omega_n(x, y) := ([x, y])_{e_{2^n - 4}}$ of exact rank $2^{n-1} + 2$, we establish the universal isotropic bound $\dim_{\K} \pi_{V_n}(B) \ge 2^{n-2} + 1$ for abelian complements (sharp at $n = 2$), construct the Cartan family $K_\lambda = C_L(e_0 + \lambda e_{2^n - 3}) \cong L_0$ (dimension $2^{n-1} + n - 1$, class $2^{n-1}$), compute $\dim_{\K} \pi_{V_n}(K_\lambda)$ ($2$ if $\lambda = 0$, $n + 1$ if $\lambda \neq 0$), and prove via the adapted alternating form $\widetilde{\omega}_\lambda(x, y) := (e_{2^n - 4}^* + \lambda e_{-1}^*)([x, y])$ that $W_1'(n)^{[2]} \neq K_\lambda + A$ for every $\lambda \in \K$ and every abelian subalgebra $A$. We also prove via an adjoint-eigenvalue argument that $L_+ = \Span_{\K}\{e_1, \dots, e_{2^n - 2}\}$ admits no direct nilpotent complement for any $n \ge 2$.
+\item \emph{$n = 3$, arbitrary field $\K$ of characteristic $2$ (purely analytical):} We give an explicit coordinate exhaustion of all nonzero toral elements of $W_1'(3)^{[2]}$ (recovering the specialization of Krutov and Lebedev 2018, Theorem~6.2) and prove that $C_L(t)$ is nilpotent if and only if $t = e_0 + \lambda e_5$ ($\lambda \in \K$). Using restricted closures of nilpotent subalgebras, an associative $8$th-power toral lift, and the preceding centralizer classification, we prove that every nilpotent subalgebra of $W_1'(3)^{[2]}$ has dimension at most $6$, every $6$-dimensional one is either $L_+$ or $K_\lambda$ ($\lambda \in \K$), none of dimension $5$ or $6$ contains an element with nonzero $e_{-1}$-coordinate, and $W_1'(3)^{[2]} \neq N + M$ for any two nilpotent subalgebras $N, M$ over $\K$.
+\item \emph{Independent computer-assisted verifications and Lean~4.36.0 certificates:} Exact zero-float Python/SymPy/Z3 scripts provide an exhaustive $\F_2$ census for $n = 2$ and $n = 3$ (via complete normalizer-extension enumeration and canonical RREF), direct-complement Z3 checks over $\F_2$ and $\F_4$ for $n = 3$, and finite-range symbolic checks; a separate 50-digit \texttt{mpmath} script checks numerical consistency of arithmetic invariants; and Pure-\texttt{Init} Lean~4.36.0 certificates verify selected bitwise binomial parity identities, arithmetic bounds, \texttt{Char2Ring} identities, and concrete $\F_2$ cases.
 \end{enumerate}
-The general question of whether $W_1'(n)^{[2]} \neq N + M$ holds for all $n \ge 4$ or for $n = 3$ over arbitrary field extensions of $\F_2$ is not resolved by this paper.
+The general question of whether $W_1'(n)^{[2]} \neq N + M$ holds for all $n \ge 4$ remains open.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-In 1963, O.~H.~Kegel asked whether a Lie ring expressible as the sum of two nilpotent subrings is solvable; the finite-dimensional modular analogue was promoted by A.~I.~Kostrikin. Around 1990, Zusmanovich~\cite{Zus1991} and Panyukov~\cite{Pan1990} proved independently (see also the later revised exposition~\cite{Zus1991}) that over a field of characteristic $p > 5$, every finite-dimensional Lie algebra of the form $L = N + M$ with $N, M$ nilpotent subalgebras is solvable. In characteristic $2$, however, Petravchuk~\cite{Pet1988} found a $5$-dimensional non-solvable counterexample: taking the $3$-dimensional simple Lie algebra $\mathfrak{s} = W_1'(2)$ with basis $\{e_{-1}, e_0, e_1\}$ and brackets $[e_{-1}, e_0] = e_{-1}$, $[e_{-1}, e_1] = e_0$, $[e_0, e_1] = e_1$, its $2$-envelope $\mathfrak{s}^{[2]} = W_1'(2)^{[2]}$ decomposes as the direct sum $N \oplus M$ of the $2$-dimensional abelian subalgebra $N = \Span\{e_0 + e_{-1} + e_{-1}^{[2]},\, e_0 + e_1 + e_1^{[2]}\}$ and the $3$-dimensional class-$2$ nilpotent subalgebra $M = \Span\{e_{-1}^{[2]},\, e_0,\, e_1^{[2]}\}$.
+In 1963, O.~H.~Kegel asked whether a Lie ring expressible as the sum of two nilpotent subrings is solvable; the finite-dimensional modular analogue was promoted by A.~I.~Kostrikin. Around 1990, Panyukov~\cite{Pan1990} proved that over any field of characteristic $p > 2$, every finite-dimensional Lie algebra of the form $L = N + M$ with $N, M$ nilpotent subalgebras is solvable; independently, Zusmanovich~\cite{Zus1991} established the same conclusion for characteristic $p > 5$ (and later noted Panyukov's coverage of $p = 3, 5$ in the revised exposition~\cite{Zus1991}). In characteristic $2$, however, Petravchuk~\cite{Pet1988} found a $5$-dimensional non-solvable counterexample: taking the $3$-dimensional simple Lie algebra $\mathfrak{s} = W_1'(2)$ with basis $\{e_{-1}, e_0, e_1\}$ and brackets $[e_{-1}, e_0] = e_{-1}$, $[e_{-1}, e_1] = e_0$, $[e_0, e_1] = e_1$, its $2$-envelope $\mathfrak{s}^{[2]} = W_1'(2)^{[2]}$ decomposes as the direct sum $N \oplus M$ of the $2$-dimensional abelian subalgebra $N = \Span\{e_0 + e_{-1} + e_{-1}^{[2]},\, e_0 + e_1 + e_1^{[2]}\}$ and the $3$-dimensional class-$2$ nilpotent subalgebra $M = \Span\{e_{-1}^{[2]},\, e_0,\, e_1^{[2]}\}$.
 
-In a survey of open problems, Zusmanovich~\cite[Section~2]{Zus2016} asked whether this construction extends to higher Zassenhaus algebras in characteristic $2$:
+In a survey of open problems, Zusmanovich~\cite[Section~2, Question~3]{Zus2016} asked whether this construction extends to higher Zassenhaus algebras in characteristic $2$:
 \begin{quote}
 \emph{Is it true that $W_1'(n)^{[2]}$ admits a decomposition into the sum of two nilpotent subalgebras?}
 \end{quote}
-Here $W_1'(n)$ is the simple derived subalgebra of the characteristic-$2$ Zassenhaus algebra $W_1(n)$ (dimension $2^n - 1$), and $W_1'(n)^{[2]}$ is its $2$-envelope (dimension $2^n + n - 1$), which coincides with $\Der(W_1'(n))$~\cite[Vol.~I, \S 7.6]{Strade2004}.
+Here $W_1'(n)$ is the simple derived subalgebra of the characteristic-$2$ Zassenhaus algebra $W_1(n)$ (dimension $2^n - 1$), and $W_1'(n)^{[2]}$ is its minimal $2$-envelope (dimension $2^n + n - 1$), which coincides with $\Der(W_1'(n))$~\cite[Vol.~I, \S 7.6]{Strade2004}; an explicit restricted realization of $W_1'(n)^{[2]}$ as the minimal $2$-envelope of $W_1'(n)$ is also proved in Lancellotti and Weigel~\cite[Proposition~3.1, \S\S 3.1-3.2]{LancellottiWeigel2015}. For the classification of modulo-$2$ gradings (equivalently, idempotent derivations) of simple derived Zassenhaus algebras in characteristic $2$, see Krutov and Lebedev~\cite[\S 6, Theorem~6.2]{KrutovLebedev2018}.
 
 \subsection{Statement of Main Results and Verification Scope}\label{sec:scope}
 
-To maintain complete precision regarding what is proved analytically, what is verified by exact finite computation, and what is checked by the Lean~4.36.0 kernel, we separate our results explicitly:
+To maintain complete precision regarding what is proved analytically, what is verified by exact finite computation, what is checked numerically, and what is checked by the Lean~4.36.0 kernel, we separate all results explicitly:
 
 \begin{itemize}
-\item \textbf{Purely analytical proofs (valid for all fields $\K$ of characteristic $2$):}
+\item \textbf{Purely analytical proofs (valid for every field $\K$ of characteristic $2$):}
   \begin{itemize}
-  \item \emph{Theorem~\ref{thm:structure}} (all $n \ge 2$): faithful realization of $L = W_1'(n)^{[2]}$ inside $\Der(\mathcal{O}(1; n))$, derived subalgebra $[L, L] = W_1'(n)$ of codimension $n$, exact $[2]$-map and its semilinear projection onto $L/[L, L] \cong \K^n$, and restricted scaling automorphisms $\sigma_a$.
-  \item \emph{Theorem~\ref{thm:w1p}} (all $n \ge 2$): valuation lemma showing every nilpotent subalgebra of $W_1'(n)$ containing an element with nonzero $e_{-1}$-coordinate is $1$-dimensional; hence $W_1'(n) \neq N + M$ for any two nilpotent subalgebras $N, M$.
-  \item \emph{Theorem~\ref{thm:omega}} (all $n \ge 3$ for part~(a), all $n \ge 2$ for part~(b)): exact alternating form $\omega_n(x, y) := ([x, y])_{e_{2^n - 4}}$ of rank $2^{n-1} + 2$, Cartan family $K_\lambda = C_L(e_0 + \lambda e_{2^n - 3}) \cong L_0$ (dimension $2^{n-1} + n - 1$, class $2^{n-1}$), non-existence of any abelian subalgebra $A$ with $L = B + A$ whenever $\dim \pi_{V_n}(B) \le 2^{n-2}$ (in particular $B = K_\lambda$, sharp at $n = 2$), and non-existence of any direct nilpotent complement to $L_+ = \Span\{e_1, \dots, e_{2^n - 2}\}$.
-  \item \emph{Theorem~\ref{thm:toral}} ($n = 3$): complete classification of all nonzero toral elements of $W_1'(3)^{[2]}$ over every field $\K$ of characteristic $2$, showing $C_L(t)$ is nilpotent if and only if $t = e_0 + \lambda e_5$ ($\lambda \in \K$).
+  \item \emph{Theorem~\ref{thm:structure}} (all $n \ge 2$): faithful coordinate realization of $L = W_1'(n)^{[2]}$ inside $\Der(\mathcal{O}(1; n))$, derived subalgebra $[L, L] = W_1'(n)$ of codimension $n$, exact $[2]$-map and its semilinear projection onto $L/[L, L] \cong \K^n$, and restricted scaling automorphisms $\sigma_a$ (self-contained exposition aligned with~\cite{LancellottiWeigel2015,Zus2016}).
+  \item \emph{Theorem~\ref{thm:w1p}} (all $n \ge 2$): valuation lemma showing every nilpotent subalgebra of the full Witt-type algebra $W_1(n)$ containing an element with nonzero $e_{-1}$-coordinate is $1$-dimensional; hence $W_1'(n) \neq N + M$ for any two nilpotent subalgebras $N, M$.
+  \item \emph{Theorem~\ref{thm:omega}}: part~(a) (all $n \ge 2$) computes the exact alternating form $\omega_n(x, y) := ([x, y])_{e_{2^n - 4}}$ of rank $2^{n-1} + 2$, its radical $\Span_{\K}\{e_0, e_2, \dots, e_{2^n - 4}, d_2, \dots, d_{n-1}\}$, and the universal isotropic lower bound $\dim_{\K} \pi_{V_n}(B) \ge 2^{n-2} + 1$ for abelian complements; part~(b) (all $n \ge 3$) constructs the Cartan family $K_\lambda = C_L(e_0 + \lambda e_{2^n - 3}) \cong L_0$ (dimension $2^{n-1} + n - 1$, class $2^{n-1}$), computes $\dim_{\K} \pi_{V_n}(K_\lambda) = 2$ for $\lambda = 0$ and $n + 1$ for $\lambda \neq 0$, and proves via $\widetilde{\omega}_\lambda(x, y) := (e_{2^n - 4}^* + \lambda e_{-1}^*)([x, y])$ that $L \neq K_\lambda + A$ for any abelian subalgebra $A$; part~(c) (all $n \ge 2$) proves via an adjoint-eigenvalue argument that $L_+ = \Span_{\K}\{e_1, \dots, e_{2^n - 2}\}$ admits no direct nilpotent complement.
+  \item \emph{Theorem~\ref{thm:toral}} ($n = 3$): explicit coordinate exhaustion of all nonzero toral elements of $W_1'(3)^{[2]}$ (recovering the specialization of~\cite[Theorem~6.2]{KrutovLebedev2018}), together with the nilpotent-centralizer criterion: $C_L(t)$ is nilpotent if and only if $t = e_0 + \lambda e_5$ ($\lambda \in \K$).
+  \item \emph{Theorem~\ref{thm:n3-allfields}} ($n = 3$, main result): using restricted closures (Lemma~\ref{lem:rest-closure}) and an associative $8$th-power toral lift (Lemma~\ref{lem:toral-lift}), we prove that every nilpotent subalgebra of $W_1'(3)^{[2]}$ has dimension at most $6$, every $6$-dimensional one is either $L_+$ or $K_\lambda$ ($\lambda \in \K$), none of dimension $5$ or $6$ contains an element with nonzero $e_{-1}$-coordinate, and $W_1'(3)^{[2]} \neq N + M$ for any two nilpotent subalgebras $N, M$ over $\K$.
   \end{itemize}
-\item \textbf{Exact zero-float computer-assisted verifications (not hand proofs):}
+\item \textbf{Exact zero-float computer-assisted verifications and finite-field censuses:}
   \begin{itemize}
-  \item \emph{Theorem~\ref{thm:n3-finite}(a)} ($n = 3$, $\K = \F_2$, exhaustive): using Z3 SMT solving over $\F_2$ (flag-basis encoding for nilpotent subalgebras and canonical RREF enumeration for closed $6$-dimensional subalgebras), we establish that $W_1'(3)^{[2]}$ admits no decomposition into the sum of two nilpotent subalgebras over $\F_2$.
-  \item \emph{Theorem~\ref{thm:n3-finite}(b)} ($n = 3$, $\K = \F_4$, partial): using Z3 SMT solving over $\F_4$, we establish that every nilpotent subalgebra has dimension at most $6$, none of dimension $5$ or $6$ contains an element with nonzero $e_{-1}$-coordinate, and none of $\{K_0, K_1, L_+\}$ admits a $4$-dimensional nilpotent complement. We do not enumerate all $6$-dimensional nilpotent subalgebras avoiding $e_{-1}$ over $\F_4$.
-  \item \emph{Proposition~\ref{prop:n2-census}} ($n = 2$, $\K = \F_2$, exhaustive): complete enumeration showing exactly $15$ two-dimensional nilpotent subalgebras (all abelian), a unique three-dimensional nilpotent subalgebra $M_{\mathrm{pet}} = \Span\{e_0, e_2, d_1\}$, no four-dimensional nilpotent subalgebras, exactly $6$ direct $(3, 2)$ decompositions, and $0$ decompositions of type $(3, 3)$.
-  \item Finite-range checks in \texttt{scripts/\allowbreak verify\_\allowbreak zero\_float.py} (AST audit $(0, 0, 0)$), \texttt{scripts/\allowbreak hp\_\allowbreak check.py} (50-digit \texttt{mpmath}), and \texttt{tests/\allowbreak test\_\allowbreak zassenhaus.py}.
+  \item \emph{Proposition~\ref{prop:n2-census}} ($n = 2$, $\K = \F_2$, exhaustive): exact enumeration showing $15$ two-dimensional nilpotent subalgebras (all abelian), a unique three-dimensional nilpotent subalgebra $L_0 = \Span_{\F_2}\{e_0, e_2, d_1\}$, no four-dimensional nilpotent subalgebras, $6$ direct $(3, 2)$ decompositions, and $0$ decompositions of type $(3, 3)$.
+  \item \emph{Theorem~\ref{thm:n3-finite}} ($n = 3$, independent computational cross-check and census over $\F_2$ and complement checks over $\F_4$): exact normalizer-extension enumeration with canonical RREF classifies all nilpotent subalgebras of $W_1'(3)^{[2]}$ over $\F_2$ across every dimension $1 \le k \le 7$, canonical RREF enumeration classifies all closed $6$-dimensional subalgebras avoiding $e_{-1}$ over $\F_2$, and Z3 SMT confirms that none of $\{K_0, K_1, L_+\}$ admits a $4$-dimensional nilpotent complement over $\F_2$ or $\F_4$.
+  \item Finite-range algebraic and symbolic checks in \texttt{scripts/}\allowbreak\texttt{verify\_}\allowbreak\texttt{zero\_}\allowbreak\texttt{float.py} (an AST scan checks for three specific floating-point constructs: \texttt{float()} calls, float literals, and listed \texttt{math} attributes; it does not formally certify third-party libraries such as SymPy or Z3) and \texttt{tests/}\allowbreak\texttt{test\_}\allowbreak\texttt{zassenhaus.py}.
   \end{itemize}
-\item \textbf{Pure-\texttt{Init} Lean~4.36.0 kernel certificates:} \sloppy \texttt{lean/ZassenhausChar2.lean} verifies $60$ declarations (listed verbatim with exact axiom sets in Appendix~\ref{app:lean}) covering all-$n$ Lucas binomial parity and dimension/rank arithmetic, abstract \texttt{Char2Ring} identities for Theorem~\ref{thm:toral}, and concrete kernel-reduced (\texttt{decide}) certificates for $W_1'(2)^{[2]}$ and $W_1'(3)^{[2]}$ over $\F_2$. Lean does \emph{not} formalize the Z3 SMT exhaustions of Theorem~\ref{thm:n3-finite} or the general-$n$ Lie algebra axioms of Theorem~\ref{thm:structure}. \fussy
+\item \textbf{Numerical consistency check (separate from exact computation):} \texttt{scripts/}\allowbreak\texttt{hp\_}\allowbreak\texttt{check.py} evaluates dimension, rank, and isotropic-ceiling arithmetic identities at $50$ decimal digits in \texttt{mpmath} against \texttt{data/}\allowbreak\texttt{verification\_}\allowbreak\texttt{results.json}.
+\item \textbf{Pure-\texttt{Init} Lean~4.36.0 kernel certificates:} \texttt{lean/ZassenhausChar2.lean} verifies $60$ declarations (detailed with exact axiom sets in Appendix~\ref{app:lean}) covering bitwise \texttt{binomMod2} parity identities, dimension/rank arithmetic, abstract \texttt{Char2Ring} identities for Theorem~\ref{thm:toral}, and concrete $\F_2$ kernel-reduced (\texttt{decide}) certificates for $W_1'(2)^{[2]}$ and $W_1'(3)^{[2]}$. Lean does \emph{not} formalize the equivalence of \texttt{binomMod2} with ordinary \texttt{Nat.choose n k \% 2}, the general-$n$ Lie algebra axioms of Theorem~\ref{thm:structure}, the analytical proofs of Theorems~\ref{thm:w1p} and~\ref{thm:n3-allfields}, or the Z3 SMT computations of Theorem~\ref{thm:n3-finite}.
 \end{itemize}
 
-\textbf{Limitations / Scope.} This paper does \emph{not} prove non-decomposability of $W_1'(n)^{[2]}$ for general $n \ge 4$, nor for $n = 3$ over arbitrary field extensions of $\F_2$ beyond the complete toral-centralizer classification (Theorem~\ref{thm:toral}), the exhaustive $\F_2$ negative resolution (Theorem~\ref{thm:n3-finite}(a)), and the partial $\F_4$ checks (Theorem~\ref{thm:n3-finite}(b)).
+\textbf{Open Scope.} This paper does \emph{not} resolve whether $W_1'(n)^{[2]} \neq N + M$ holds for general $n \ge 4$.
 
 \section{Structure and 2-Map of \texorpdfstring{$W_1'(n)^{[2]}$}{W1'(n)[2]}}\label{sec:structure}
 
@@ -103,7 +106,7 @@ and the special derivation $\partial$ defined by $\partial(x^{(a)}) = x^{(a-1)}$
 0 & \text{otherwise,}
 \end{cases}
 \end{equation}
-with binomial coefficients taken modulo $2$. Note that for $a, b \in \N$, Lucas's theorem states that $\binom{a}{b} \equiv 1 \pmod 2$ if and only if every binary $1$-bit of $b$ is also a $1$-bit of $a$ (written $b \preceq_2 a$).
+with binomial coefficients taken modulo $2$. By Lucas's theorem, for $a, b \in \N$, $\binom{a}{b} \equiv 1 \pmod 2$ if and only if every binary $1$-bit of $b$ is also a $1$-bit of $a$ (written $b \preceq_2 a$).
 
 For $1 \le k \le n - 1$, let $d_k := \partial^{2^k} \in \Der(\mathcal{O}(1; n))$, which acts by $d_k(x^{(m)}) = x^{(m - 2^k)}$ for $m \ge 2^k$ and $0$ otherwise. Since $2^k$ is a power of $2$, $d_k$ is a derivation of $\mathcal{O}(1; n)$ in characteristic $2$, and satisfies
 \begin{equation}\label{eq:bracket-d}
@@ -115,8 +118,10 @@ e_{j - 2^k} & \text{if } j - 2^k \ge -1, \\
 \end{equation}
 
 \begin{remark}[Upper-index clarification]\label{rem:typo}
-In~\cite[Section~2]{Zus2016}, the derived algebra $W_1'(n)$ is stated to have basis $\{e_i : -1 \le i \le 2^n - 3\}$ while the displayed bracket condition writes $-1 \le i + j \le 2^n - 2$. By Lucas's theorem, $\binom{2^n}{i+1} \equiv 0 \pmod 2$ for every $0 < i + 1 < 2^n$, so $e_{2^n - 2}$ never occurs as a commutator $[e_i, e_j]$. Thus $W_1'(n) = [W_1(n), W_1(n)] = \Span_{\K}\{e_{-1}, \dots, e_{2^n - 3}\}$ indeed has dimension $2^n - 1$, whereas $e_{2^n - 2} = e_{2^{n-1} - 1}^{[2]}$ enters via the $[2]$-map in the $2$-envelope $W_1'(n)^{[2]}$.
+In~\cite[Section~2]{Zus2016}, the derived algebra $W_1'(n)$ is stated to have basis $\{e_i : -1 \le i \le 2^n - 3\}$ while the displayed bracket condition writes $-1 \le i + j \le 2^n - 2$. By Lucas's theorem, $\binom{2^n}{i+1} \equiv 0 \pmod 2$ for every $0 < i + 1 < 2^n$, so $e_{2^n - 2}$ never occurs as a commutator $[e_i, e_j]$. Thus $W_1'(n) = [W_1(n), W_1(n)] = \Span_{\K}\{e_{-1}, \dots, e_{2^n - 3}\}$ indeed has dimension $2^n - 1$, whereas $e_{2^n - 2} = e_{2^{n-1} - 1}^{[2]}$ enters via the $[2]$-map in $W_1'(n)^{[2]}$.
 \end{remark}
+
+The realization of $W_1'(n)^{[2]}$ as the minimal $2$-envelope of $W_1'(n)$ is standard; see Lancellotti and Weigel~\cite[Proposition~3.1, \S\S 3.1-3.2]{LancellottiWeigel2015} and Strade~\cite[Vol.~I, \S 7.6]{Strade2004}. For completeness and to fix exact coordinates and notation for subsequent sections, we record its proof below.
 
 \begin{theorem}[Structure, derived subalgebra, and 2-map]\label{thm:structure}
 For every integer $n \ge 2$ and every field $\K$ of characteristic $2$, let $L := W_1'(n)^{[2]} \subseteq \Der(\mathcal{O}(1; n))$ be the $2$-envelope of $W_1'(n)$ inside $\Der(\mathcal{O}(1; n))$. Then:
@@ -149,51 +154,49 @@ and $e_i^{[2]} = 0$ for all remaining $i \in \{1, \dots, N - 2\}$.
 
 (b) For any $i, j \in \{-1, \dots, N-2\}$ with $i + j = N - 2$, we have $(i+1) + (j+1) = N = 2^n$ with $0 \le i + 1 \le N - 1$. If $i + 1 = 0$ then $j + 1 = N$, contradicting $j \le N - 2$; thus $0 < i + 1 < 2^n$, so $\binom{2^n}{i+1} \equiv 0 \pmod 2$. Brackets $[d_k, e_j]$ have index $j - 2^k \le N - 4$. Therefore $[L, L] \subseteq W_1'(n)$. Conversely, for every $i \in \{-1, \dots, N - 3\}$, $[e_{-1}, e_{i+1}] = \binom{i+2}{0} e_i = e_i$, so $W_1'(n) \subseteq [L, L]$.
 
-(c) Directly on $\mathcal{O}(1; n)$, $\partial^2 = d_1$, $(\partial^{2^k})^2 = \partial^{2^{k+1}} = d_{k+1}$ for $k \le n - 2$, and $(\partial^{2^{n-1}})^2 = \partial^{2^n} = 0$ since $m < 2^n$ for all basis elements $x^{(m)}$. For $e_i = x^{(i+1)}\partial$ ($i \ge 0$), write $a := i + 1 \in \{1, \dots, N-1\}$. Since $e_i^2$ is a derivation of $\mathcal{O}(1; n)$ in characteristic $2$, it is completely determined by its values on the algebra generators $x^{(2^s)}$ ($0 \le s \le n - 1$). For $a = 1$ ($i = 0$), we have $e_0(x^{(m)}) = m x^{(m)}$, so $e_0^2(x^{(m)}) = m^2 x^{(m)} = m x^{(m)} = e_0(x^{(m)})$ in characteristic $2$, giving $e_0^{[2]} = e_0$.
+(c) Directly on $\mathcal{O}(1; n)$, $\partial^2 = d_1$, $(\partial^{2^k})^2 = \partial^{2^{k+1}} = d_{k+1}$ for $k \le n - 2$, and $(\partial^{2^{n-1}})^2 = \partial^{2^n} = 0$ since $m < 2^n$ for all basis elements $x^{(m)}$. For $e_i = x^{(i+1)}\partial$ ($i \ge 0$), write $a := i + 1 \in \{1, \dots, N-1\}$. Since $e_i^2$ is a derivation of $\mathcal{O}(1; n)$ in characteristic $2$, it is determined by its values on the algebra generators $x^{(2^s)}$ ($0 \le s \le n - 1$). For $a = 1$ ($i = 0$), $e_0(x^{(m)}) = m x^{(m)}$, so $e_0^2(x^{(m)}) = m^2 x^{(m)} = m x^{(m)} = e_0(x^{(m)})$ in characteristic $2$, giving $e_0^{[2]} = e_0$.
 
 Now assume $a \ge 2$ and let $r := v_2(a)$ be the $2$-adic valuation of $a$ (so bit $r$ of $a$ is $1$, and bits $0, \dots, r - 1$ of $a$ are all $0$). For any $0 \le s \le n - 1$,
 \[
 e_i^2(x^{(2^s)}) = \binom{a + (2^s - 1)}{a} \binom{a + (a - 1) + (2^s - 1)}{a} x^{(2^s + 2a - 2)}
 \]
-(interpreted as $0$ if $2^s + 2a - 2 \ge N$). By Lucas's theorem (in Kummer's disjoint-bits form, $\binom{u + v}{u} \equiv 1 \pmod 2$ iff $u \mathbin{\&} v = 0$), the first factor is nonzero modulo $2$ iff $a \mathbin{\&} (2^s - 1) = 0$. Since $2^s - 1$ has binary $1$-bits precisely in $\{0, \dots, s - 1\}$, this forces $s \le r$. We split into two cases:
+(interpreted as $0$ if $2^s + 2a - 2 \ge N$). By Lucas's theorem ($\binom{u + v}{u} \equiv 1 \pmod 2$ iff $u \mathbin{\&} v = 0$), the first factor is nonzero modulo $2$ iff $a \mathbin{\&} (2^s - 1) = 0$, forcing $s \le r$. We split into two cases:
 \begin{itemize}
-\item If $1 \le s \le r$: bits $0, \dots, r - 1$ of $a - 1$ are all $1$ and bit $r$ of $a - 1$ is $0$. Because $s \ge 1$, the integer $2^s - 1$ has bit $0$ equal to $1$. Adding $2^s - 1$ to $a - 1$ therefore sends a carry rippling through bits $0, \dots, r - 1$ into bit $r$, making bit $r$ of $(a - 1) + (2^s - 1)$ equal to $1$. Since bit $r$ of $a$ is also $1$, we obtain $a \mathbin{\&} ((a - 1) + (2^s - 1)) \neq 0$, so the second binomial factor vanishes modulo $2$.
-\item If $s = 0$ ($x^{(2^0)} = x^{(1)}$): the first factor is $\binom{a}{a} = 1$, and the second factor is $\binom{2a - 1}{a}$, which is odd iff $a \mathbin{\&} (a - 1) = 0$, i.e., iff $a$ is a power of $2$.
+\item If $1 \le s \le r$: bits $0, \dots, r - 1$ of $a - 1$ are all $1$ and bit $r$ is $0$. Since $s \ge 1$, bit $0$ of $2^s - 1$ is $1$. Adding $2^s - 1$ to $a - 1$ sends a carry through bits $0, \dots, r - 1$ into bit $r$, making bit $r$ of $(a - 1) + (2^s - 1)$ equal to $1$. Since bit $r$ of $a$ is also $1$, $a \mathbin{\&} ((a - 1) + (2^s - 1)) \neq 0$, so the second binomial factor vanishes modulo $2$.
+\item If $s = 0$ ($x^{(1)}$): the first factor is $\binom{a}{a} = 1$, and the second is $\binom{2a - 1}{a}$, which is odd iff $a \mathbin{\&} (a - 1) = 0$, i.e., iff $a$ is a power of $2$.
 \end{itemize}
-Thus if $a$ is not a power of $2$, $e_i^2(x^{(2^s)}) = 0$ for all $0 \le s \le n - 1$, hence $e_i^{[2]} = 0$. If $a = 2^k$ ($1 \le k \le n - 1$, so $i = 2^k - 1$), then $e_{2^k - 1}^2(x^{(2^s)}) = 0$ for all $s \ge 1$ and $e_{2^k - 1}^2(x^{(1)}) = x^{(2^{k+1} - 1)}$. Since $e_{2^{k+1} - 2} = x^{(2^{k+1} - 1)}\partial$ likewise satisfies $e_{2^{k+1} - 2}(x^{(1)}) = x^{(2^{k+1} - 1)}$ and $e_{2^{k+1} - 2}(x^{(2^s)}) = 0$ for all $s \ge 1$ (as $(2^{k+1} - 1) \mathbin{\&} (2^s - 1) \neq 0$), we conclude $e_{2^k - 1}^{[2]} = e_{2^{k+1} - 2}$.
+Thus if $a$ is not a power of $2$, $e_i^{[2]} = 0$. If $a = 2^k$ ($1 \le k \le n - 1$, so $i = 2^k - 1$), then $e_{2^k - 1}^2(x^{(2^s)}) = 0$ for $s \ge 1$ and $e_{2^k - 1}^2(x^{(1)}) = x^{(2^{k+1} - 1)}$. Since $e_{2^{k+1} - 2} = x^{(2^{k+1} - 1)}\partial$ agrees with $e_{2^k - 1}^2$ on all generators $x^{(2^s)}$ (as $(2^{k+1} - 1) \mathbin{\&} (2^s - 1) \neq 0$ for $s \ge 1$), we conclude $e_{2^k - 1}^{[2]} = e_{2^{k+1} - 2}$.
 
 (d) In characteristic $2$, $(u + v)^{[2]} = u^{[2]} + v^{[2]} + [u, v]$. By~(b), every bracket lies in $[L, L] = W_1'(n)$, whose $d_1, \dots, d_{n-1}, e_{N-2}$ coordinates are all zero. Projecting $x^{[2]}$ onto $L/[L, L]$ and applying~(c) yields \eqref{eq:mod-derived-sq}.
 
 (e) Every nonzero bracket $[e_i, e_j] = e_{i+j}$ satisfies $(-i) + (-j) = -(i+j)$, every $[d_k, e_j] = e_{j - 2^k}$ satisfies $2^k + (-j) = -(j - 2^k)$, and every nonzero basis square satisfies $2 \cdot (-(-1)) = 2^1$, $2 \cdot 2^k = 2^{k+1}$, $2 \cdot 0 = 0$, and $2 \cdot (-(2^k - 1)) = -(2^{k+1} - 2)$. Thus $\sigma_a$ is a restricted Lie algebra automorphism.
 \end{proof}
 
-\section{Non-Decomposability of \texorpdfstring{$W_1'(n)$}{W1'(n)} Itself}\label{sec:w1p}
+\section{Valuation Lemma on \texorpdfstring{$W_1(n)$}{W1(n)} and Non-Decomposability of \texorpdfstring{$W_1'(n)$}{W1'(n)}}\label{sec:w1p}
 
-Before analyzing the $2$-envelope $W_1'(n)^{[2]}$, we show that passing to the $2$-envelope is strictly necessary for every $n \ge 2$, including Petravchuk's case $n = 2$.
+For $x = \sum_{i=-1}^{N-2} c_i e_i \in W_1(n)$, define the valuation $v(x) := \min\{i : c_i \neq 0\}$ for $x \neq 0$ and $v(0) := +\infty$. Let $W_1(n)_{(m)} := \{x \in W_1(n) : v(x) \ge m\} = \Span_{\K}\{e_m, \dots, e_{N-2}\}$ for $m \ge -1$, and write $W_1'(n)_{(m)} := W_1'(n) \cap W_1(n)_{(m)}$. Note that $W_1(n)_{(0)}$ is a codimension-$1$ subalgebra of $W_1(n)$ and $W_1(n)_{(1)}$ is an ideal of $W_1(n)_{(0)}$.
 
-\begin{theorem}[Valuation lemma and non-decomposability of $W_1'(n)$]\label{thm:w1p}
+\begin{theorem}[Valuation lemma on $W_1(n)$ and non-decomposability of $W_1'(n)$]\label{thm:w1p}
 Let $n \ge 2$ and let $\K$ be any field of characteristic $2$.
 \begin{enumerate}
-\item[(a)] Every nilpotent subalgebra $A \subseteq W_1'(n)$ containing an element with nonzero $e_{-1}$-coordinate is $1$-dimensional.
+\item[(a)] Every nilpotent subalgebra $A \subseteq W_1(n)$ containing an element with nonzero $e_{-1}$-coordinate is $1$-dimensional.
 \item[(b)] The simple Lie algebra $W_1'(n)$ does not admit a decomposition $W_1'(n) = N + M$ into the sum of two nilpotent subalgebras.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-(a) For nonzero $x = \sum_{i=-1}^{N-3} c_i e_i \in W_1'(n)$, define the valuation $v(x) := \min\{i : c_i \neq 0\}$. Note that $W_1'(n)_{(0)} := \{x \in W_1'(n) : v(x) \ge 0\} = \Span_{\K}\{e_0, \dots, e_{N-3}\}$ is a subalgebra of codimension $1$, and $W_1'(n)_{(1)} := \Span_{\K}\{e_1, \dots, e_{N-3}\}$ is an ideal of $W_1'(n)_{(0)}$.
-
-Suppose $A \subseteq W_1'(n)$ is a nilpotent subalgebra containing $a$ with $v(a) = -1$; scaling, write $a = e_{-1} + \sum_{i \ge 0} a_i e_i$. First, $A$ cannot contain any $h$ with $v(h) = 0$: otherwise, scaling so $h = e_0 + w$ with $w \in W_1'(n)_{(1)}$, we compute
+(a) Suppose $A \subseteq W_1(n)$ is a nilpotent subalgebra containing $a$ with $v(a) = -1$; scaling, write $a = e_{-1} + \sum_{i \ge 0} a_i e_i$. First, $A$ cannot contain any $h$ with $v(h) = 0$: otherwise, scaling so $h = e_0 + w$ with $w \in W_1(n)_{(1)}$, we compute
 \[
-[h, a] = [e_0 + w, e_{-1} + a_0 e_0 + u] \equiv [e_0, e_{-1}] = e_{-1} \equiv a \pmod{W_1'(n)_{(0)}},
+[h, a] = [e_0 + w, e_{-1} + a_0 e_0 + u] \equiv [e_0, e_{-1}] = e_{-1} \equiv a \pmod{W_1(n)_{(0)}},
 \]
-because $[e_0, W_1'(n)_{(0)}] \subseteq W_1'(n)_{(0)}$ and $[w, W_1'(n)] \subseteq W_1'(n)_{(0)}$ (since $[e_i, e_{-1}] = e_{i-1} \in W_1'(n)_{(0)}$ for all $i \ge 1$). Thus $\ad(h)$ acts on the $1$-dimensional quotient $A / (A \cap W_1'(n)_{(0)})$ as the identity, so $(\ad h)^m(a) \notin W_1'(n)_{(0)}$ for all $m \ge 1$, contradicting nilpotency of $A$.
+because $[e_0, W_1(n)_{(0)}] \subseteq W_1(n)_{(0)}$ and $[w, W_1(n)] \subseteq W_1(n)_{(0)}$ (since $[e_i, e_{-1}] = \binom{i+1}{i+1} e_{i-1} = e_{i-1} \in W_1(n)_{(0)}$ for all $1 \le i \le N - 2$). Thus $\ad(h)$ preserves $A \cap W_1(n)_{(0)}$ and acts as the identity on the $1$-dimensional quotient $A / (A \cap W_1(n)_{(0)})$, so $(\ad h)^m(a) \notin W_1(n)_{(0)}$ for all $m \ge 1$, contradicting nilpotency of $A$.
 
-Now suppose $\dim_{\K} A \ge 2$. Pick $y \in A \setminus \K a$; subtracting a scalar multiple of $a$, we may assume $v(y) \ge 0$. For any $z \in W_1'(n)$ with $v(z) = r \ge 0$, the bracket $[a, z] = [e_{-1} + \sum_{i \ge 0} a_i e_i, z_r e_r + \sum_{j > r} z_j e_j]$ has lowest-degree term $z_r [e_{-1}, e_r] = z_r e_{r-1} \neq 0$, so $v([a, z]) = r - 1$. Iterating $\ad(a)$ exactly $v(y)$ times yields an element $h = (\ad a)^{v(y)}(y) \in A$ with $v(h) = 0$, contradicting the previous paragraph. Hence $\dim_{\K} A = 1$.
+Now suppose $\dim_{\K} A \ge 2$. Pick $y \in A \setminus \K a$; subtracting a scalar multiple of $a$, we may assume $v(y) \ge 0$. For any $z \in W_1(n)$ with $v(z) = r \ge 0$, the bracket $[a, z] = [e_{-1} + \sum_{i \ge 0} a_i e_i, z_r e_r + \sum_{j > r} z_j e_j]$ has lowest-degree term $z_r [e_{-1}, e_r] = z_r e_{r-1} \neq 0$, so $v([a, z]) = r - 1$. Iterating $\ad(a)$ exactly $v(y)$ times yields an element $h = (\ad a)^{v(y)}(y) \in A$ with $v(h) = 0$, contradicting the previous paragraph. Hence $\dim_{\K} A = 1$.
 
-(b) Suppose $W_1'(n) = N + M$ with $N, M$ nilpotent subalgebras. Since $e_{-1} \in N + M$, without loss of generality $N$ contains an element with nonzero $e_{-1}$-coordinate. By~(a), $\dim_{\K} N = 1$. Consequently, $\dim_{\K} M \ge \dim_{\K} W_1'(n) - 1 = 2^n - 2$. Since $n \ge 2$, we have $2^n - 2 \ge 2$, so by~(a) again, every element of $M$ has zero $e_{-1}$-coordinate. Thus $M \subseteq W_1'(n)_{(0)}$. As $\dim_{\K} W_1'(n)_{(0)} = 2^n - 2$, we are forced to have $M = W_1'(n)_{(0)}$. This is impossible because $e_0, e_1 \in M$ and $[e_0, e_1] = e_1$, so $M$ is not nilpotent.
+(b) Suppose $W_1'(n) = N + M$ with $N, M$ nilpotent subalgebras. Since $e_{-1} \in N + M$, without loss of generality $N$ contains an element with nonzero $e_{-1}$-coordinate. By~(a) (as $W_1'(n) \subseteq W_1(n)$), $\dim_{\K} N = 1$. Consequently, $\dim_{\K} M \ge \dim_{\K} W_1'(n) - 1 = 2^n - 2$. Since $n \ge 2$, we have $2^n - 2 \ge 2$, so by~(a) again, every element of $M$ has zero $e_{-1}$-coordinate. Thus $M \subseteq W_1'(n)_{(0)}$. As $\dim_{\K} W_1'(n)_{(0)} = 2^n - 2$, we are forced to have $M = W_1'(n)_{(0)}$. This is impossible because $e_0, e_1 \in M$ and $[e_0, e_1] = e_1$, so $M$ is not nilpotent.
 \end{proof}
 
-\section{Alternating-Form Rank Obstruction and Direct Complements in \texorpdfstring{$W_1'(n)^{[2]}$}{W1'(n)[2]}}\label{sec:omega}
+\section{Alternating-Form Obstruction and Direct Complements in \texorpdfstring{$W_1'(n)^{[2]}$}{W1'(n)[2]}}\label{sec:omega}
 
 Let $L = W_1'(n)^{[2]}$ ($n \ge 2$, $N = 2^n$) over any field $\K$ of characteristic $2$. Note that $L = L_0 \oplus L_1$ is a $\Z/2\Z$-grading given by parity of degree:
 \[
@@ -213,38 +216,58 @@ Let $\K$ be any field of characteristic $2$ and $L = W_1'(n)^{[2]}$ ($N = 2^n$).
 \omega_n(x, y) = \bigl(\delta_1(x) c_{N-2}(y) + c_{N-2}(x) \delta_1(y)\bigr)
 + \sum_{i=0}^{2^{n-1}-1} c_{2i-1}(x) c_{N-3-2i}(y).
 \end{equation}
-In particular, $\omega_n$ has exact rank $2^{n-1} + 2$ on $L$, and is nondegenerate on the $(2^{n-1}+2)$-dimensional subspace $V_n := L_1 \oplus \Span_{\K}\{d_1, e_{N-2}\}$. Consequently, if $L = B + A$ for two subspaces with $A$ an abelian subalgebra, then
+In particular, $\omega_n$ has exact rank $2^{n-1} + 2$ on $L$, radical
+\[
+\ker(\omega_n) = \Span_{\K}\{e_0, e_2, \dots, e_{N-4}, d_2, \dots, d_{n-1}\},
+\]
+and is nondegenerate on the $(2^{n-1}+2)$-dimensional subspace $V_n := L_1 \oplus \Span_{\K}\{d_1, e_{N-2}\}$. Consequently, if $L = B + A$ for two subspaces with $A$ an abelian subalgebra, then
 \begin{equation}\label{eq:iso-ceiling}
 \dim_{\K} \pi_{V_n}(B) \ge 2^{n-2} + 1,
 \end{equation}
 where $\pi_{V_n} : L \to V_n$ is the projection along $\ker(\omega_n)$.
 
-\item[(b)] For every $n \ge 3$ and every $\lambda \in \K$, the element $t_\lambda := e_0 + \lambda e_{N-3}$ is toral ($t_\lambda^{[2]} = t_\lambda$). Its centralizer $K_\lambda := C_L(t_\lambda)$ has dimension $2^{n-1} + n - 1$, is explicitly spanned by
+\item[(b)] For every $n \ge 3$ and every $\lambda \in \K$, the element $t_\lambda := e_0 + \lambda e_{N-3}$ is toral ($t_\lambda^{[2]} = t_\lambda$). Its centralizer $K_\lambda := C_L(t_\lambda)$ is a Cartan subalgebra of dimension $2^{n-1} + n - 1$, explicitly spanned by
 \[
 t_\lambda, \quad e_2, e_4, \dots, e_{N-2}, \quad D_k \ (1 \le k \le n - 1),
 \]
-where $D_k := d_k + \lambda e_{N - 3 - 2^k}$ (except that when $n = 3$ and $k = 2$, we set $D_2' := d_2 + \lambda e_1 + \lambda^2 e_6$), and is isomorphic to $L_0 = K_0$ via $t_\lambda \mapsto e_0$, $e_{2j} \mapsto e_{2j}$, $D_k \mapsto d_k$. In particular, $K_\lambda$ is nilpotent of exact class $2^{n-1}$, satisfies $\rank(\omega_n|_{K_\lambda}) = 2$ and $\dim_{\K} \pi_{V_n}(K_\lambda) = 2$, while its $1$-eigenspace $L_1(t_\lambda) = \Span_{\K}\{e_{-1} + \lambda e_{N-4}, e_1, e_3, \dots, e_{N-3}\}$ satisfies $\rank(\omega_n|_{L_1(t_\lambda)}) = 2^{n-1}$. Therefore, for every $n \ge 3$ and every $\lambda \in \K$, $L \neq K_\lambda + A$ for any abelian subalgebra $A$ of $L$.
+where $D_k := d_k + \lambda e_{N - 3 - 2^k}$ (except that when $n = 3$ and $k = 2$, we set $D_2' := d_2 + \lambda e_1 + \lambda^2 e_6$), and is isomorphic to $L_0 = K_0$ via $t_\lambda \mapsto e_0$, $e_{2j} \mapsto e_{2j}$, $D_k \mapsto d_k$. In particular, $K_\lambda$ is nilpotent of exact class $2^{n-1}$, satisfies $\rank(\omega_n|_{K_\lambda}) = 2$ and
+\[
+\dim_{\K} \pi_{V_n}(K_\lambda) = \begin{cases} 2, & \lambda = 0, \\ n + 1, & \lambda \neq 0, \end{cases}
+\]
+\begin{sloppypar}while its $1$-eigenspace $L_1(t_\lambda) = \Span_{\K}\{e_{-1} + \lambda e_{N-4}, e_1, e_3, \dots, e_{N-3}\}$ satisfies $\rank(\omega_n|_{L_1(t_\lambda)}) = 2^{n-1}$. Moreover, putting $f_\lambda := e_{N-4}^* + \lambda e_{-1}^* \in L^*$ and $\widetilde{\omega}_\lambda(x, y) := f_\lambda([x, y])$, we have $\widetilde{\omega}_\lambda(K_\lambda, L_1(t_\lambda)) = 0$, $\rank(\widetilde{\omega}_\lambda|_{K_\lambda}) = 2$, and $\rank(\widetilde{\omega}_\lambda|_{L_1(t_\lambda)}) = 2^{n-1}$. Therefore, for all $n \ge 3$ and $\lambda \in \K$, $L \neq K_\lambda + A$ for any abelian subalgebra $A$ of $L$.\end{sloppypar}
 
 \item[(c)] For every $n \ge 2$, the positive subalgebra $L_+ := \Span_{\K}\{e_1, \dots, e_{N-2}\}$ has dimension $2^n - 2$, is nilpotent (verified to have class $2n - 3$ for $n = 2, \dots, 6$), and admits no direct nilpotent complement $A$ (i.e., $L \neq L_+ \oplus A$ for any nilpotent subalgebra $A$).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-(a) For basis elements $e_a, e_b$ with $a + b = N - 4$, the coefficient of $e_{N-4}$ in $[e_a, e_b]$ is $\binom{N - 2}{a + 1} \pmod 2$. Since $N - 2 = 2(2^{n-1} - 1)$ has binary $1$-bits in positions $1, \dots, n - 1$ and $0$ in position $0$, Lucas's theorem gives $\binom{N - 2}{a + 1} \equiv 1 \pmod 2$ if and only if $a + 1$ is even, i.e., $a$ is odd. As $a$ ranges over $\{-1, 1, \dots, N - 3\}$, so does $b = N - 4 - a$, yielding the anti-diagonal pairing $\sum_{i=0}^{2^{n-1}-1} c_{2i-1}(x) c_{N-3-2i}(y)$ (note $2i - 1$ and $N - 3 - 2i$ are distinct because their sum $N - 4$ is even, while $2i - 1$ is odd and $(N - 4)/2 = 2^{n-1} - 2$ is even for $n \ge 2$; hence each unordered pair occurs twice, matching the symmetric sum over $i = 0, \dots, 2^{n-1} - 1$ in characteristic $2$). For brackets $[d_k, e_j] = e_{j - 2^k}$, we have $j - 2^k = N - 4$ with $j \le N - 2$ iff $2^k \le 2$, i.e., $k = 1$ and $j = N - 2$. This proves \eqref{eq:omega-explicit}. Since $V_n$ is spanned by the $2^{n-1} + 2$ coordinates appearing in \eqref{eq:omega-explicit} and the matrix of $\omega_n|_{V_n}$ is a permutation matrix (invertible over $\K$), $\rank(\omega_n) = \dim_{\K} V_n = 2^{n-1} + 2$ and $\ker(\omega_n) = \Span_{\K}\{e_0, e_2, \dots, e_{N-6}, d_2, \dots, d_{n-1}\}$. If $A$ is an abelian subalgebra, then $\pi_{V_n}(A)$ is totally isotropic for the nondegenerate alternating form $\omega_n|_{V_n}$, so $\dim_{\K} \pi_{V_n}(A) \le \frac{1}{2}\dim_{\K} V_n = 2^{n-2} + 1$. If $L = B + A$, then $V_n = \pi_{V_n}(B) + \pi_{V_n}(A)$, forcing $\dim_{\K} \pi_{V_n}(B) \ge (2^{n-1} + 2) - (2^{n-2} + 1) = 2^{n-2} + 1$.
+(a) For basis elements $e_a, e_b$ with $a + b = N - 4$, the coefficient of $e_{N-4}$ in $[e_a, e_b]$ is $\binom{N - 2}{a + 1} \pmod 2$. Since $N - 2 = 2(2^{n-1} - 1)$ has binary $1$-bits in positions $1, \dots, n - 1$ and $0$ in position $0$, Lucas's theorem gives $\binom{N - 2}{a + 1} \equiv 1 \pmod 2$ iff $a + 1$ is even, i.e., $a$ is odd. As $a$ ranges over $\{-1, 1, \dots, N - 3\}$, so does $b = N - 4 - a$, yielding the anti-diagonal pairing $\sum_{i=0}^{2^{n-1}-1} c_{2i-1}(x) c_{N-3-2i}(y)$ (the indices $2i - 1$ and $N - 3 - 2i$ are distinct because $(N - 4)/2 = 2^{n-1} - 2$ is even for $n \ge 2$, so each unordered pair occurs twice, matching the symmetric sum in characteristic $2$). For brackets $[d_k, e_j] = e_{j - 2^k}$, we have $j - 2^k = N - 4$ with $j \le N - 2$ iff $2^k \le 2$, i.e., $k = 1$ and $j = N - 2$. This proves \eqref{eq:omega-explicit}. Since $V_n$ is spanned by the $2^{n-1} + 2$ coordinates appearing in \eqref{eq:omega-explicit} and the matrix of $\omega_n|_{V_n}$ is a permutation matrix, $\rank(\omega_n) = \dim_{\K} V_n = 2^{n-1} + 2$ and $\ker(\omega_n) = \Span_{\K}\{e_0, e_2, \dots, e_{N-4}, d_2, \dots, d_{n-1}\}$ (of dimension $(2^{n-1} - 1) + (n - 2) = \dim_{\K} L - (2^{n-1} + 2)$). If $A$ is abelian, then $\pi_{V_n}(A)$ is totally isotropic for the nondegenerate alternating form $\omega_n|_{V_n}$, so $\dim_{\K} \pi_{V_n}(A) \le \frac{1}{2}\dim_{\K} V_n = 2^{n-2} + 1$. If $L = B + A$, then $V_n = \pi_{V_n}(B) + \pi_{V_n}(A)$, forcing $\dim_{\K} \pi_{V_n}(B) \ge (2^{n-1} + 2) - (2^{n-2} + 1) = 2^{n-2} + 1$.
 
 (b) Assume $n \ge 3$. Since $N - 3 = 2^n - 3$ is not of the form $2^k - 1$ for $n \ge 3$, Theorem~\ref{thm:structure}(c) gives $e_{N-3}^{[2]} = 0$. Moreover, $e_{N-3}$ is odd, so $[e_0, e_{N-3}] = e_{N-3}$, whence $t_\lambda^{[2]} = e_0^{[2]} + \lambda^2 e_{N-3}^{[2]} + \lambda[e_0, e_{N-3}] = e_0 + \lambda e_{N-3} = t_\lambda$.
 
-We verify the exact bracket relations among the listed vectors of $K_\lambda$ (writing $D_2$ for $D_2'$ when $n = 3$):
+Writing $D_2$ for $D_2'$ when $n = 3$, direct bracket evaluation gives:
 \begin{itemize}
 \item $[t_\lambda, e_{2j}] = 0$ for $1 \le j \le 2^{n-1} - 1$: $[e_0, e_{2j}] = 0$ and $(N - 3) + 2j \ge N - 1 > N - 2$.
-\item $[t_\lambda, D_k] = \lambda [e_0, e_{N-3-2^k}] + \lambda [e_{N-3}, d_k] + \lambda^2 [e_{N-3}, e_{N-3-2^k}] = \lambda e_{N-3-2^k} + \lambda e_{N-3-2^k} + 0 = 0$, since $N - 3 - 2^k$ is odd and $2N - 6 - 2^k \ge 3 \cdot 2^{n-1} - 6 > N - 2$ for $n \ge 4$ (while at $n = 3$, $k = 1$ gives $8 > 6$ and $k = 2$ gives $6$ with $\binom{8}{6} \equiv 0 \pmod 2$; also $[t_\lambda, e_6] = 0$).
+\item $[t_\lambda, D_k] = \lambda [e_0, e_{N-3-2^k}] + \lambda [e_{N-3}, d_k] + \lambda^2 [e_{N-3}, e_{N-3-2^k}] = \lambda e_{N-3-2^k} + \lambda e_{N-3-2^k} + 0 = 0$, since $N - 3 - 2^k$ is odd and $2N - 6 - 2^k \ge 3 \cdot 2^{n-1} - 6 > N - 2$ for $n \ge 4$ (at $n = 3$, $k = 1$ gives $8 > 6$, $k = 2$ gives $6$ with $\binom{8}{6} \equiv 0 \pmod 2$, and $[t_\lambda, e_6] = 0$).
 \item $[e_{2i}, e_{2j}] = 0$ since $\binom{2i + 2j + 2}{2i + 1} \equiv 0 \pmod 2$ (even choose odd).
-\item \sloppy $[D_k, e_{2j}] = [d_k, e_{2j}] + \lambda [e_{N-3-2^k}, e_{2j}]$. If $2j = 2^k$, the coefficient of $e_{N-3}$ is $\binom{N - 1}{2^k + 1} \equiv 1 \pmod 2$, giving $e_0 + \lambda e_{N-3} = t_\lambda$. If $2j > 2^k$, the index sum exceeds $N - 2$, giving $e_{2j - 2^k}$. If $0 < 2j < 2^k$, write $t = v_2(2j) \ge 1$; the binary expansion of $N - 1 - 2^k + 2j$ has bit $t$ equal to $0$ (since subtracting $2^k$ clears bit $k$ while adding $2j$ carries through bit $k$, leaving the lowest $k$ bits equal to $2j - 1$, whose bit $t$ is $0$), whereas bit $t$ of $2j + 1$ is $1$. By Lucas's theorem, $\binom{N - 1 - 2^k + 2j}{2j + 1} \equiv 0 \pmod 2$, so $[D_k, e_{2j}] = 0$. (At $n = 3$, $[e_6, e_{2j}] = 0$ for all $j \ge 1$.) \fussy
-\item For $1 \le k < \ell \le n - 1$, the linear terms in $[D_k, D_\ell]$ are both $\lambda e_{N-3-2^k-2^\ell}$ (note $N - 3 - 2^k - 2^\ell \ge 2^{n-2} - 3 \ge -1$ for $n \ge 3$) and cancel in characteristic $2$. The quadratic term is $\lambda^2 [e_{N-3-2^k}, e_{N-3-2^\ell}]$, whose index sum is $S = 2N - 6 - 2^k - 2^\ell$. For $n \ge 5$, $S \ge 5 \cdot 2^{n-2} - 6 > N - 2$. For $n = 4$, $S \le 14$ holds only for $(k, \ell) = (2, 3)$, where $S = 14$ and $\binom{16}{10} \equiv 0 \pmod 2$. For $n = 3$, only $(k, \ell) = (1, 2)$ occurs, giving $\lambda^2 [e_3, e_1] = \lambda^2 e_4$, which is cancelled by the added term $\lambda^2 [d_1 + \lambda e_3, e_6] = \lambda^2 e_4$ from $D_2'$. Hence $[D_k, D_\ell] = 0$ in all cases.
+\item \sloppy $[D_k, e_{2j}] = [d_k, e_{2j}] + \lambda [e_{N-3-2^k}, e_{2j}]$. If $2j = 2^k$, the coefficient of $e_{N-3}$ is $\binom{N - 1}{2^k + 1} \equiv 1 \pmod 2$, giving $e_0 + \lambda e_{N-3} = t_\lambda$. If $2j > 2^k$, the index sum exceeds $N - 2$, giving $e_{2j - 2^k}$. If $0 < 2j < 2^k$, write $t = v_2(2j) \ge 1$; subtracting $2^k$ from $N - 1$ clears bit $k$ and adding $2j$ carries through bit $k$, leaving the lowest $k$ bits of $N - 1 - 2^k + 2j$ equal to $2j - 1$ (whose bit $t$ is $0$), whereas bit $t$ of $2j + 1$ is $1$. By Lucas's theorem, $\binom{N - 1 - 2^k + 2j}{2j + 1} \equiv 0 \pmod 2$, so $[D_k, e_{2j}] = 0$. (At $n = 3$, $[e_6, e_{2j}] = 0$ for all $j \ge 1$.) \fussy
+\item For $1 \le k < \ell \le n - 1$, the linear terms in $[D_k, D_\ell]$ are both $\lambda e_{N-3-2^k-2^\ell}$ ($N - 3 - 2^k - 2^\ell \ge 2^{n-2} - 3 \ge -1$ for $n \ge 3$) and cancel in characteristic $2$. The quadratic term is $\lambda^2 [e_{N-3-2^k}, e_{N-3-2^\ell}]$, with index sum $S = 2N - 6 - 2^k - 2^\ell$. For $n \ge 5$, $S \ge 5 \cdot 2^{n-2} - 6 > N - 2$. For $n = 4$, $S \le 14$ holds only for $(k, \ell) = (2, 3)$, where $S = 14$ and $\binom{16}{10} \equiv 0 \pmod 2$. For $n = 3$, only $(k, \ell) = (1, 2)$ occurs, giving $\lambda^2 [e_3, e_1] = \lambda^2 e_4$, cancelled by $\lambda^2 [d_1 + \lambda e_3, e_6] = \lambda^2 e_4$ from $D_2'$. Hence $[D_k, D_\ell] = 0$.
 \end{itemize}
-\begin{sloppypar}Similarly, $\ad(t_\lambda)$ acts as the identity on the $2^{n-1}$ linearly independent vectors $e_{-1} + \lambda e_{N-4}, e_1, e_3, \dots, e_{N-3}$. As $(2^{n-1} + n - 1) + 2^{n-1} = \dim_{\K} L$, we have $L = K_\lambda \oplus L_1(t_\lambda)$ and $K_\lambda = C_L(t_\lambda)$. The bracket relations match those of $L_0 = K_0$ identically, giving an explicit isomorphism $K_\lambda \cong L_0$. In $L_0 = D \oplus \Span_{\K}\{e_0, e_2, \dots, e_{N-2}\}$, both summands are abelian and each $d_k$ lowers the even index $2j$ by $2^k \ge 2$ (with $d_1$ lowering it by exactly $2$), so the lower central series is $\gamma_r(L_0) = \Span_{\K}\{e_{2j} : 0 \le j \le 2^{n-1} - r\}$ for $2 \le r \le 2^{n-1}$ and $\gamma_{2^{n-1}+1}(L_0) = 0$; hence $\cl(K_\lambda) = \cl(L_0) = 2^{n-1}$.\end{sloppypar}
+\begin{sloppypar}Similarly, $\ad(t_\lambda)$ acts as the identity on the $2^{n-1}$ linearly independent vectors $e_{-1} + \lambda e_{N-4}, e_1, e_3, \dots, e_{N-3}$. As $(2^{n-1} + n - 1) + 2^{n-1} = \dim_{\K} L$, we have the $\Z/2\Z$-graded eigenspace decomposition $L = K_\lambda \oplus E$ where $E := L_1(t_\lambda)$, and $K_\lambda = C_L(t_\lambda)$. The bracket relations match those of $L_0 = K_0$ identically, giving an isomorphism $K_\lambda \cong L_0$. In $L_0 = D \oplus \Span_{\K}\{e_0, e_2, \dots, e_{N-2}\}$, both summands are abelian and each $d_k$ lowers even index $2j$ by $2^k \ge 2$ (with $d_1$ lowering it by $2$), so $\gamma_r(L_0) = \Span_{\K}\{e_{2j} : 0 \le j \le 2^{n-1} - r\}$ for $2 \le r \le 2^{n-1}$ and $\gamma_{2^{n-1}+1}(L_0) = 0$; hence $\cl(K_\lambda) = \cl(L_0) = 2^{n-1}$. Moreover, $K_\lambda$ is self-normalizing (hence Cartan): if $[x, K_\lambda] \subseteq K_\lambda$, then $[x, t_\lambda] \in K_\lambda \cap E = 0$, since $[K_\lambda, t_\lambda] = 0$ and $\ad(t_\lambda)$ maps $L$ into $E$; thus $x \in C_L(t_\lambda) = K_\lambda$.\end{sloppypar}
 
-From the exact brackets computed above, the only nonzero value of $\omega_n$ on pairs of basis elements of $K_\lambda$ is $\omega_n(D_1, e_{N-2}) = 1$, so $\rank(\omega_n|_{K_\lambda}) = 2$ and $\pi_{V_n}(K_\lambda) = \Span_{\K}\{\pi_{V_n}(D_1), e_{N-2}\}$ has dimension $2$. For $n \ge 3$, $2^{n-2} + 1 \ge 3 > 2$, so \eqref{eq:iso-ceiling} rules out $L = K_\lambda + A$ for any abelian subalgebra $A$. On $L_1(t_\lambda)$, adding $\lambda e_{N-4}$ (even index) to $e_{-1}$ leaves $\omega_n$ unchanged, so $\omega_n|_{L_1(t_\lambda)}$ is the anti-diagonal matrix $J_{2^{n-1}}$ of rank $2^{n-1}$.
+From the bracket relations above, the only nonzero pair for $\omega_n|_{K_\lambda}$ is $\omega_n(D_1, e_{N-2}) = 1$, so $\rank(\omega_n|_{K_\lambda}) = 2$. On $E$, adding $\lambda e_{N-4}$ (even index) to $e_{-1}$ leaves $\omega_n$ unchanged, so $\omega_n|_E$ is the anti-diagonal matrix $J_{2^{n-1}}$ of rank $2^{n-1}$. For the projection onto $V_n$: when $\lambda = 0$, $\pi_{V_n}(K_0) = \Span_{\K}\{d_1, e_{N-2}\}$ has dimension $2$. When $\lambda \neq 0$, we have $\pi_{V_n}(e_{2j}) = 0$ for $1 \le j \le 2^{n-1} - 2$, $\pi_{V_n}(e_{N-2}) = e_{N-2}$, $\pi_{V_n}(t_\lambda) = \lambda e_{N-3}$, $\pi_{V_n}(D_1) = d_1 + \lambda e_{N-5}$, and $\pi_{V_n}(D_k) = \lambda e_{N-3-2^k}$ for $2 \le k \le n - 1$ (plus $\lambda^2 e_6$ when $n = 3, k = 2$). The odd indices $N - 3, N - 5, N - 3 - 2^k$ ($k \ge 2$) are strictly decreasing and $\ge 1$, so these $n + 1$ projections are linearly independent and $\dim_{\K} \pi_{V_n}(K_\lambda) = n + 1$.
+
+Note that \eqref{eq:iso-ceiling} alone excludes $K_0$ for all $n \ge 3$ and $K_\lambda$ ($\lambda \neq 0$) for $n \ge 5$, but not for $n = 3, 4$ (since $n + 1 \ge 2^{n-2} + 1$ there). To exclude abelian complements uniformly for \emph{all} $n \ge 3$ and \emph{all} $\lambda \in \K$, consider $f_\lambda = e_{N-4}^* + \lambda e_{-1}^*$ and $\widetilde{\omega}_\lambda(x, y) = f_\lambda([x, y])$. Since $L = K_\lambda \oplus E$ is a $\Z/2\Z$-grading, $[K_\lambda, K_\lambda] \subseteq K_\lambda$, $[K_\lambda, E] \subseteq E$, and $[E, E] \subseteq K_\lambda$. On $E$, we have $f_\lambda(e_{-1} + \lambda e_{N-4}) = \lambda + \lambda = 0$ and $f_\lambda(e_{2i-1}) = 0$ for $i \ge 1$, so $f_\lambda|_E = 0$, giving $\widetilde{\omega}_\lambda(K_\lambda, E) = f_\lambda([K_\lambda, E]) = 0$. On $K_\lambda$, every vector has zero $e_{-1}$-coordinate, so $f_\lambda|_{K_\lambda} = e_{N-4}^*|_{K_\lambda}$. Hence $\widetilde{\omega}_\lambda|_{K_\lambda} = \omega_n|_{K_\lambda}$ (rank $2$) and $\widetilde{\omega}_\lambda|_E = \omega_n|_E$ (rank $2^{n-1}$).
+
+Now suppose $L = K_\lambda + A$ for an abelian subalgebra $A$. Then the projection $A \to E$ along $K_\lambda$ is surjective; choose a $\K$-linear section $s : E \to A$ and write $s(x) = x + g(x)$ for a linear map $g : E \to K_\lambda$. Since $A$ is abelian and $\widetilde{\omega}_\lambda(K_\lambda, E) = 0$, for all $x, y \in E$,
+\[
+0 = \widetilde{\omega}_\lambda(x + g(x),\, y + g(y)) = \widetilde{\omega}_\lambda(x, y) + \widetilde{\omega}_\lambda(g(x), g(y)).
+\]
+Thus $\widetilde{\omega}_\lambda|_E = \widetilde{\omega}_\lambda(g(\cdot), g(\cdot))$, forcing
+\[
+2^{n-1} = \rank(\widetilde{\omega}_\lambda|_E) \le \rank(\widetilde{\omega}_\lambda|_{K_\lambda}) = 2,
+\]
+which is impossible for $n \ge 3$.
 
 (c) Clearly $L_+$ is closed under brackets and nilpotent because $[e_i, e_j] \in \Span_{\K}\{e_{i+j}\}$ strictly increases degree and $e_m = 0$ for $m > N - 2$. Suppose $L = L_+ \oplus A$ for a subalgebra $A$. Then $A$ contains unique elements $a_0 = e_{-1} + u_0$ and $a_1 = e_0 + u_1$ with $u_0, u_1 \in L_+$, and unique elements $a_{k+1} = d_k + u_{k+1}$ ($1 \le k \le n - 1$) with $u_{k+1} \in L_+$. By Theorem~\ref{thm:structure}(b), $[a_0, a_1] \in [L, L]$ has zero $d_k$-coordinates for all $k$. Moreover, since $u_0, u_1 \in L_+$, the $e_{-1}$-coordinate of $[a_0, a_1] = [e_{-1} + u_0, e_0 + u_1]$ is $1$ (coming solely from $[e_{-1}, e_0] = e_{-1}$). Letting $\beta := ([a_0, a_1])_{e_0} = (u_1)_{e_1}$, the unique element of $A$ matching these coordinates on $\Span_{\K}\{e_{-1}, e_0, d_1, \dots, d_{n-1}\}$ is $a_0 + \beta a_1$. Thus $[a_0, a_1] = a_0 + \beta a_1$, and consequently
 \[
@@ -253,7 +276,7 @@ From the exact brackets computed above, the only nonzero value of $\omega_n$ on 
 Therefore $\ad(a_1)|_A$ has eigenvalue $1$, so $A$ is not nilpotent.
 \end{proof}
 
-\begin{remark}[Sharpness at $n = 2$ and exact $\F_2$ census]\label{rem:n2-sharp}
+\begin{remark}[Sharpness at $n = 2$]\label{rem:n2-sharp}
 At $n = 2$, $2^{n-2} + 1 = 2 = \dim_{\K} \pi_{V_2}(L_0)$ and $2^{n-1} = 2 = \rank(\omega_2|_{L_0})$, so the rank obstruction in Theorem~\ref{thm:omega}(b) vanishes precisely at $n = 2$. Indeed, Petravchuk's decomposition $W_1'(2)^{[2]} = N \oplus M$ succeeds with $M = L_0$.
 \end{remark}
 
@@ -277,11 +300,11 @@ $r$ & Basis of $N_r$ (abelian, $\dim = 2$) & Basis elements toral? \\
 
 \section{Complete Classification of Nilpotent Toral Centralizers in \texorpdfstring{$W_1'(3)^{[2]}$}{W1'(3)[2]}}\label{sec:toral}
 
-In this section $n = 3$ ($N = 8$, $\dim_{\K} L = 10$), and $\K$ is an \emph{arbitrary} field of characteristic $2$. We write an element $t \in L = W_1'(3)^{[2]}$ in coordinates as
+In this section $n = 3$ ($N = 8$, $\dim_{\K} L = 10$), and $\K$ is an \emph{arbitrary} field of characteristic $2$. We write an element $t \in L = W_1'(3)^{[2]}$ as
 \[
 t = c_{-1} e_{-1} + c_0 e_0 + c_1 e_1 + c_2 e_2 + c_3 e_3 + c_4 e_4 + c_5 e_5 + c_6 e_6 + \delta_1 d_1 + \delta_2 d_2.
 \]
-By Theorem~\ref{thm:structure}(c) and \eqref{eq:bracket-e} and \eqref{eq:bracket-d}, the condition $t^{[2]} = t$ is equivalent to the ten polynomial equations over $\K$:
+By Theorem~\ref{thm:structure}(c), \eqref{eq:bracket-e}, and \eqref{eq:bracket-d}, the condition $t^{[2]} = t$ is equivalent to the ten polynomial equations over $\K$:
 \begin{align}
 c_{-1} c_0 + c_1 \delta_1 + c_3 \delta_2 &= c_{-1}, \label{eq:t-1}\\
 c_{-1} c_1 + c_0^2 + c_2 \delta_1 + c_4 \delta_2 &= c_0, \label{eq:t0}\\
@@ -295,6 +318,10 @@ c_{-1}^2 &= \delta_1, \label{eq:td1}\\
 \delta_1^2 &= \delta_2. \label{eq:td2}
 \end{align}
 
+\begin{remark}[Relation to Krutov and Lebedev~\cite{KrutovLebedev2018}]\label{rem:kl}
+In~\cite[\S 6, Theorem~6.2]{KrutovLebedev2018}, Krutov and Lebedev construct a general family of idempotent derivations of $W_1'(n)$ in characteristic $2$ parameterized by even divided-power polynomials $u$. At $n = 3$, specializing their construction to $u = a + c_1 x^{(2)} + c_3 x^{(4)} + c_5 x^{(6)}$ recovers the exact coordinate parameterization of Theorem~\ref{thm:toral}(a) (including Branch~1 at $a = 0$). Our contribution here is the explicit coordinate-level exhaustion over arbitrary fields and the nilpotent-centralizer criterion in part~(b).
+\end{remark}
+
 \begin{theorem}[Toral elements and nilpotent centralizers in $W_1'(3)^{[2]}$]\label{thm:toral}
 Let $\K$ be any field of characteristic $2$ and $L = W_1'(3)^{[2]}$.
 \begin{enumerate}
@@ -304,54 +331,47 @@ Let $\K$ be any field of characteristic $2$ and $L = W_1'(3)^{[2]}$.
   \[
   t(c_1, c_3, c_5) = e_0 + c_1 e_1 + c_1^2 e_2 + c_3 e_3 + c_1 c_3 e_4 + c_5 e_5 + c_3^2 e_6.
   \]
-  \item \emph{Branch~2 ($c_{-1} = a \in \K^\times$):} parameterized freely by $(a, c_1, c_3, c_5) \in \K^\times \times \K^3$ via $\delta_1 = a^2$, $\delta_2 = a^4$, $c_6 = c_3^2$, $c_0 = 1 + a c_1 + a^3 c_3$, $c_4 = a c_5 + c_1 c_3 + a^2 c_3^2$, and $c_2 = a c_3 + c_1^2 + a^2 c_4 + a^4 c_3^2$.
+  \item \emph{Branch~2 ($c_{-1} = a \in \K^\times$):} parameterized freely by $(a, c_1, c_3, c_5) \in \K^\times \times \K^3$ via $\delta_1 = a^2$, $\delta_2 = a^4$, $c_6 = c_3^2$, $c_0 = 1 + a c_1 + a^3 c_3$, $c_4 = a c_5 + c_1 c_3 + a^2 c_3^2$, and $c_2 = c_1^2 + a c_3 + a^2 c_1 c_3 + a^3 c_5$.
   \end{itemize}
 \item[(b)] A nonzero toral element $t \in L$ has nilpotent centralizer $C_L(t)$ if and only if $t = e_0 + \lambda e_5$ for some $\lambda \in \K$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-(a) Assume first that $c_{-1} = 0$. Equations \eqref{eq:td1} and \eqref{eq:td2} give $\delta_1 = \delta_2 = 0$. Equation \eqref{eq:t0} gives $c_0^2 = c_0$, so $c_0 \in \{0, 1\}$. If $c_0 = 0$, then \eqref{eq:t1}, \eqref{eq:t2}, \eqref{eq:t3}, \eqref{eq:t4}, \eqref{eq:t5}, \eqref{eq:t6} force $c_1 = c_2 = c_3 = c_4 = c_5 = c_6 = 0$, yielding $t = 0$. If $c_0 = 1$, then \eqref{eq:t2}, \eqref{eq:t4}, \eqref{eq:t6} give $c_2 = c_1^2$, $c_4 = c_1 c_3$, $c_6 = c_3^2$, and the remaining equations vanish identically (in particular \eqref{eq:t5} becomes $c_5 + c_1^2 c_3 + c_1^2 c_3 = c_5$).
+(a) Assume first that $c_{-1} = 0$. Equations \eqref{eq:td1} and \eqref{eq:td2} give $\delta_1 = \delta_2 = 0$. Equation \eqref{eq:t0} gives $c_0^2 = c_0$, so $c_0 \in \{0, 1\}$. If $c_0 = 0$, then \eqref{eq:t1} through \eqref{eq:t6} force $c_1 = c_2 = c_3 = c_4 = c_5 = c_6 = 0$, yielding $t = 0$. If $c_0 = 1$, then \eqref{eq:t2}, \eqref{eq:t4}, \eqref{eq:t6} give $c_2 = c_1^2$, $c_4 = c_1 c_3$, $c_6 = c_3^2$, and the remaining equations hold identically (in particular \eqref{eq:t5} becomes $c_5 + c_1^2 c_3 + c_1^2 c_3 = c_5$).
 
-Now assume $c_{-1} = a \neq 0$. Equations \eqref{eq:td1} and \eqref{eq:td2} and \eqref{eq:t6} give $\delta_1 = a^2$, $\delta_2 = a^4$, $c_6 = c_3^2$. Dividing \eqref{eq:t-1} by $a$ yields $c_0 = 1 + a c_1 + a^3 c_3$. Equations \eqref{eq:t4} and \eqref{eq:t2} uniquely express $c_4$ and $c_2$ as stated. Direct expansion in characteristic $2$ verifies that \eqref{eq:t0}, \eqref{eq:t1}, \eqref{eq:t3}, and \eqref{eq:t5} then hold identically in $\F_2[a, c_1, c_3, c_5]$:
+Now assume $c_{-1} = a \neq 0$. Equations \eqref{eq:td1}, \eqref{eq:td2}, and \eqref{eq:t6} give $\delta_1 = a^2$, $\delta_2 = a^4$, $c_6 = c_3^2$. Dividing \eqref{eq:t-1} by $a$ yields $c_0 = 1 + a c_1 + a^3 c_3$. Equation \eqref{eq:t4} gives $c_4 = a c_5 + c_1 c_3 + a^2 c_3^2$, and substituting into \eqref{eq:t2} gives $c_2 = a c_3 + c_1^2 + a^2 c_4 + a^4 c_3^2 = c_1^2 + a c_3 + a^2 c_1 c_3 + a^3 c_5$ (the $a^4 c_3^2$ terms cancel). Direct expansion in characteristic $2$ verifies that \eqref{eq:t0}, \eqref{eq:t1}, \eqref{eq:t3}, and \eqref{eq:t5} then hold identically in $\F_2[a, c_1, c_3, c_5]$:
 \begin{align*}
-\text{LHS\eqref{eq:t3}} + c_3 &= a c_4 + (c_0 + 1) c_3 + a^2 c_5 \\
-&= a(a c_5 + c_1 c_3 + a^2 c_3^2) + (a c_1 + a^3 c_3) c_3 + a^2 c_5 = 0, \\
-\text{LHS\eqref{eq:t1}} + c_1 &= a c_2 + (c_0 + 1) c_1 + a^2 c_3 + a^4 c_5 \\
-&= a(a c_3 + c_1^2 + a^2 c_4 + a^4 c_3^2) + (a c_1 + a^3 c_3) c_1 + a^2 c_3 + a^4 c_5 \\
-&= a^3(c_4 + a c_5 + c_1 c_3 + a^2 c_3^2) = 0, \\
-\text{LHS\eqref{eq:t0}} + c_0 &= a c_1 + (c_0^2 + c_0) + a^2 c_2 + a^4 c_4 \\
-&= a c_1 + (1 + a^2 c_1^2 + a^6 c_3^2 + 1 + a c_1 + a^3 c_3) \\
-&\quad + a^2(a c_3 + c_1^2 + a^2 c_4 + a^4 c_3^2) + a^4 c_4 = 0, \\
-\text{LHS\eqref{eq:t5}} + c_5 &= a c_3^2 + (a c_1 + a^3 c_3) c_5 + (c_1 + a^2 c_3) c_4 + (a c_3 + c_1^2 + a^4 c_3^2) c_3 \\
-&= (a c_1 + a^3 c_3) c_5 + c_1^2 c_3 + a^4 c_3^3 \\
-&\quad + (c_1 + a^2 c_3)(a c_5 + c_1 c_3 + a^2 c_3^2) = 0,
+\text{LHS\eqref{eq:t3}} + c_3 &= a c_4 + (c_0 + 1) c_3 + a^2 c_5 = 0, \\
+\text{LHS\eqref{eq:t1}} + c_1 &= a c_2 + (c_0 + 1) c_1 + a^2 c_3 + a^4 c_5 = a^3(c_4 + a c_5 + c_1 c_3 + a^2 c_3^2) = 0, \\
+\text{LHS\eqref{eq:t0}} + c_0 &= a c_1 + (c_0^2 + c_0) + a^2 c_2 + a^4 c_4 = 0, \\
+\text{LHS\eqref{eq:t5}} + c_5 &= (a c_1 + a^3 c_3) c_5 + c_1^2 c_3 + a^4 c_3^3 + (c_1 + a^2 c_3)(a c_5 + c_1 c_3 + a^2 c_3^2) = 0.
 \end{align*}
-since $(c_1 + a^2 c_3)(a c_5 + c_1 c_3 + a^2 c_3^2) = (a c_1 + a^3 c_3) c_5 + c_1^2 c_3 + a^4 c_3^3$ in characteristic $2$.
 
 (b) For any toral element $t \in L$, the operator $P_t(x) := x + [t, x]$ satisfies $[t, P_t(x)] = [t, x] + (\ad t)^2(x) = [t, x] + [t, x] = 0$, so $P_t(x) \in C_L(t)$ for all $x \in L$.
 
-\emph{Branch~1 ($t = t(c_1, c_3, c_5)$).} Computing $P_t$ on $e_2, e_4, e_6, d_1$ directly gives
+\emph{Branch~1 ($t = t(c_1, c_3, c_5)$).} Computing $P_t$ on $e_2, e_4, e_6, d_1$ gives
 \begin{align*}
 P_t(e_2) &= e_2 + c_3 e_5, &
 P_t(e_4) &= e_4 + c_1 e_5, &
 P_t(e_6) &= e_6, \\
 P_t(d_1) &= d_1 + c_1 e_{-1} + c_1^2 e_0 + c_3 e_1 + c_1 c_3 e_2 + c_5 e_3 + c_3^2 e_4.
 \end{align*}
-The four vectors $t, P_t(e_4), P_t(e_2), P_t(e_6)$ are linearly independent over $\K$ (their coordinate matrix on $(e_0, e_4, e_2, e_6)$ is upper unitriangular, determinant $1$). Direct bracket evaluation in characteristic $2$ gives
+The four vectors $t, P_t(e_4), P_t(e_2), P_t(e_6)$ are linearly independent over $\K$ (upper unitriangular on $(e_0, e_4, e_2, e_6)$). Direct bracket evaluation in characteristic $2$ gives
 \begin{align*}
 [P_t(d_1), P_t(e_4)] &= P_t(e_2) + c_1^2 P_t(e_4), & [P_t(d_1), P_t(e_6)] &= P_t(e_4), \\
 [P_t(d_1), P_t(e_2)] &= t + c_1^2 P_t(e_2) + c_3^2 P_t(e_6).
 \end{align*}
-Hence the $3$-dimensional quotient $\Span_{\K}\{P_t(e_4), P_t(e_2), P_t(e_6)\} \bmod \K t$ is $\ad(P_t(d_1))$-invariant, with matrix
-\[
-A_3 = \begin{pmatrix} c_1^2 & 0 & 1 \\ 1 & c_1^2 & 0 \\ 0 & c_3^2 & 0 \end{pmatrix}.
-\]
-Its characteristic polynomial is $\det(x I + A_3) = x(x + c_1^2)^2 + c_3^2 = x^3 + c_1^4 x + c_3^2$ (using $(x + c_1^2)^2 = x^2 + c_1^4$ in characteristic $2$). If $C_L(t)$ is nilpotent, then $\ad(P_t(d_1))$ is nilpotent on this quotient, forcing $\det(x I + A_3) = x^3$, hence $c_1^4 = 0$ and $c_3^2 = 0$, so $c_1 = c_3 = 0$ and $t = e_0 + c_5 e_5$. Conversely, Theorem~\ref{thm:omega}(b) proves that $C_L(e_0 + \lambda e_5)$ is nilpotent of class $4$ for every $\lambda \in \K$.
+Hence the $3$-dimensional quotient $\Span_{\K}\{t, P_t(e_4), P_t(e_2), P_t(e_6)\} / \K t$ is $\ad(P_t(d_1))$-invariant, with matrix (in the coset basis $(\overline{P_t(e_4)}, \overline{P_t(e_2)}, \overline{P_t(e_6)})$)
+\begin{equation}\label{eq:A3}
+A_3 = \begin{pmatrix} c_1^2 & 0 & 1 \\ 1 & c_1^2 & 0 \\ 0 & c_3^2 & 0 \end{pmatrix},
+\qquad \det(x I + A_3) = x(x + c_1^2)^2 + c_3^2 = x^3 + c_1^4 x + c_3^2.
+\end{equation}
+If $C_L(t)$ is nilpotent, then $\ad(P_t(d_1))$ is nilpotent on this quotient, forcing $\det(x I + A_3) = x^3$, hence $c_1^4 = c_3^2 = 0$, so $c_1 = c_3 = 0$ and $t = e_0 + c_5 e_5$. Conversely, Theorem~\ref{thm:omega}(b) proves that $C_L(e_0 + \lambda e_5)$ is nilpotent of class $4$ for every $\lambda \in \K$.
 
-\emph{Branch~2 ($c_{-1} = a \in \K^\times$).} Applying the restricted scaling automorphism $\sigma_a$ of Theorem~\ref{thm:structure}(e) maps $t$ to a toral element with $c_{-1} = 1$ (since $\sigma_a(a e_{-1}) = a^2 e_{-1}$; specifically $\sigma_{a^{-1}}(a e_{-1}) = e_{-1}$), preserving nilpotency of the centralizer. Thus without loss of generality $a = 1$, and $t_1 = t(1, c_1, c_3, c_5)$ has $\delta_1 = \delta_2 = 1$, $c_6 = c_3^2$, $c_0 = 1 + c_1 + c_3$, $c_4 = c_5 + c_1 c_3 + c_3^2$, $c_2 = c_3 + c_1^2 + c_4 + c_3^2$.
+\emph{Branch~2 ($c_{-1} = a \in \K^\times$).} Applying the restricted scaling automorphism $\sigma_{a^{-1}}$ of Theorem~\ref{thm:structure}(e) maps $t$ to a toral element with $c_{-1} = 1$ (since $\sigma_{a^{-1}}(a e_{-1}) = e_{-1}$), preserving nilpotency of the centralizer. Thus without loss of generality $a = 1$, and $t_1 = t(1, c_1, c_3, c_5)$ has $\delta_1 = \delta_2 = 1$, $c_6 = c_3^2$, $c_0 = 1 + c_1 + c_3$, $c_4 = c_5 + c_1 c_3 + c_3^2$, $c_2 = c_1^2 + c_3 + c_1 c_3 + c_5$.
 
-Let $B_0 := P_{t_1}(e_0)$, $B_1 := P_{t_1}(e_2)$, $B_2 := P_{t_1}(e_4)$, $B_3 := P_{t_1}(e_6)$, $B_4 := P_{t_1}(d_1)$, $B_5 := P_{t_1}(d_2)$. The $6 \times 6$ coordinate matrix $S$ of $(B_0, \dots, B_5)$ on rows $(e_0, e_2, e_4, e_6, d_1, d_2)$ is
+The four vectors $[t_1, e_3], [t_1, e_4], [t_1, e_5], [t_1, e_6]$ have distinct minimal indices $-1, 0, 1, 2$ respectively (owing to the $d_2$-term of $t_1$, since $[d_2, e_j] = e_{j-4}$ strictly lowers degree more than $d_1$ or any $e_i$), so $\rank(\ad t_1) \ge 4$ and $\dim_{\K} C_L(t_1) \le 10 - 4 = 6$. Let $B_0 := P_{t_1}(e_0)$, $B_1 := P_{t_1}(e_2)$, $B_2 := P_{t_1}(e_4)$, $B_3 := P_{t_1}(e_6)$, $B_4 := P_{t_1}(d_1)$, $B_5 := P_{t_1}(d_2)$. The $6 \times 6$ coordinate matrix $S$ of $(B_0, \dots, B_5)$ on rows $(e_0, e_2, e_4, e_6, d_1, d_2)$ is
 \[
 S = \begin{pmatrix}
 1 & 1 & 1 & 0 & c_1^2 + c_1 c_3 + c_3 + c_5 & c_1 c_3 + c_3^2 + c_5 \\
@@ -362,11 +382,11 @@ S = \begin{pmatrix}
 0 & 0 & 0 & 0 & 0 & 1
 \end{pmatrix},
 \]
-which is upper unitriangular ($\det S = 1$). In particular, $B_0, \dots, B_5$ are linearly independent in $C_L(t_1)$. Set $u_{06} := B_0 + B_3 \in C_L(t_1)$, whose explicit coordinate vector is
+which is upper unitriangular ($\det S = 1$). Hence $(B_0, \dots, B_5)$ is a basis of $C_L(t_1)$. Set $u_{06} := B_0 + B_3 \in C_L(t_1)$, explicitly
 \[
 u_{06} = e_{-1} + e_0 + c_1 e_1 + e_2 + c_3 e_3 + e_4 + (c_5 + 1) e_5 + e_6.
 \]
-In the basis $(B_0, \dots, B_5)$, the action of $\ad(u_{06})$ is given by the exact matrix
+In the basis $(B_0, \dots, B_5)$, the action of $\ad(u_{06})$ is given by
 \[
 M = \begin{pmatrix}
 0 & 1 & 1 & 0 & c_1^2 + c_1 c_3 + c_3 + c_5 & c_1 c_3 + c_3^2 + c_5 \\
@@ -377,65 +397,167 @@ M = \begin{pmatrix}
 0 & 0 & 0 & 0 & 0 & 0
 \end{pmatrix},
 \]
-whose upper-left $3 \times 3$ block $M_3 = \bigl(\begin{smallmatrix} 0 & 1 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & 0 \end{smallmatrix}\bigr)$ is completely independent of $(c_1, c_3, c_5)$. Setting
+whose upper-left $3 \times 3$ block $M_3 = \bigl(\begin{smallmatrix} 0 & 1 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & 0 \end{smallmatrix}\bigr)$ is independent of $(c_1, c_3, c_5)$. Setting
 \[
 w := B_0 + B_2 = e_{-1} + c_1 e_1 + e_2 + (c_3 + 1) e_3 + e_4 + (c_1 + c_5) e_5 \in C_L(t_1),
 \]
-we have $w \neq 0$ (since its $e_4$-coordinate is $1$) and $M_3 (1, 0, 1)^T = (1, 0, 1)^T$, hence
-\[
-[u_{06}, w] = w \neq 0
-\]
-identically over $\F_2[c_1, c_3, c_5]$. (Equivalently, $\det(x I + M) = x^6 + x^3$ and $\tr(M^3) = 1 \neq 0$.) Thus $\ad(u_{06})$ is never nilpotent on $C_L(t_1)$, so $C_L(t)$ is never nilpotent in Branch~2.
+we have $w \neq 0$ (its $e_4$-coordinate is $1$) and $M_3 (1, 0, 1)^T = (1, 0, 1)^T$, hence $[u_{06}, w] = w \neq 0$ identically over $\F_2[c_1, c_3, c_5]$ (equivalently, $\det(x I + M) = x^6 + x^3$ and $\tr(M^3) = 1 \neq 0$). Thus $\ad(u_{06})$ is never nilpotent on $C_L(t_1)$, so $C_L(t)$ is never nilpotent in Branch~2.
 \end{proof}
 
-\section{Resolution of \texorpdfstring{$W_1'(3)^{[2]}$}{W1'(3)[2]} Over \texorpdfstring{$\F_2$}{F2} and Partial Results Over \texorpdfstring{$\F_4$}{F4}}\label{sec:n3-finite}
+\section{Non-Decomposability of \texorpdfstring{$W_1'(3)^{[2]}$}{W1'(3)[2]} Over Every Field of Characteristic~2}\label{sec:n3-allfields}
 
-The statements in Theorem~\ref{thm:n3-finite} below are established by \emph{exact zero-float computer-assisted verification} (Z3 SMT solving and canonical RREF enumeration in \texttt{scripts/verify\_\allowbreak zero\_float.py}), \emph{not} by hand proof or Lean formalization.
+We now combine Theorems~\ref{thm:structure}, \ref{thm:w1p}, \ref{thm:omega}, and~\ref{thm:toral} to give a \emph{purely analytical} negative resolution of Zusmanovich's Question~3 at $n = 3$ over every field $\K$ of characteristic $2$. We begin with two elementary lemmas.
 
-\begin{lemma}[Exactness of flag-basis pivot encoding]\label{lem:flag-exact}
-\emph{(Purely analytical.)} Let $L$ be a finite-dimensional Lie algebra over a field $\K$ with ordered basis $v_0, \dots, v_{d-1}$, and let $H \subseteq L$ be a $k$-dimensional nilpotent subalgebra. Then $H$ admits a basis $u_0, \dots, u_{k-1}$ and pairwise distinct pivot indices $q_0, \dots, q_{k-1} \in \{0, \dots, d-1\}$ such that:
-\begin{enumerate}
-\item[(i)] $(u_i)_{q_i} = 1$ and $(u_i)_{q_j} = 0$ for all $j \neq i$;
-\item[(ii)] $[u_i, u_j] \in \Span_{\K}\{u_t : t > \max(i, j)\}$ for all $0 \le i < j < k$;
-\item[(iii)] if $H$ contains an element with nonzero $v_0$-coordinate, then $q_i = 0$ for some $i \in \{0, \dots, k - 1\}$.
-\end{enumerate}
+\begin{lemma}[Restricted closure of nilpotent subalgebras]\label{lem:rest-closure}
+Let $L$ be a restricted Lie algebra over a field $\K$ of characteristic $2$, and let $H \subseteq L$ be a nilpotent subalgebra. Let $\widehat{H}$ be the restricted subalgebra generated by $H$. Then $\gamma_i(\widehat{H}) = \gamma_i(H)$ for all $i \ge 2$; in particular, $\widehat{H}$ is nilpotent of the same class as $H$.
 \end{lemma}
 
 \begin{proof}
-Since $H$ is nilpotent, its lower central series can be refined to a flag of ideals $H = H_0 \supset H_1 \supset \dots \supset H_k = 0$ with $\dim_{\K} H_i = k - i$ and $[H, H_i] \subseteq H_{i+1}$. Working backwards for $i = k - 1, \dots, 0$, choose $u_i \in H_i \setminus H_{i+1}$ and subtract linear combinations of $u_{i+1}, \dots, u_{k-1} \in H_{i+1}$ to clear coordinates $q_{i+1}, \dots, q_{k-1}$. The resulting vector remains in $H_i \setminus H_{i+1}$ and is therefore nonzero, so we may pick a new pivot index $q_i \notin \{q_{i+1}, \dots, q_{k-1}\}$ (choosing $q_i = 0$ whenever $(u_i)_0 \neq 0$) and rescale so $(u_i)_{q_i} = 1$. Finally, for each $r < i$, subtracting $(u_r)_{q_i} u_i$ from $u_r$ clears coordinate $q_i$ while preserving $H_r = \Span_{\K}\{u_r, \dots, u_{k-1}\}$ (since $u_i \in H_i \subseteq H_{r+1} \subset H_r$) and preserving~(ii). If $H$ contains an element with nonzero $v_0$-coordinate, let $i$ be the largest index such that $H_i$ contains such an element; then $H_{i+1}$ consists solely of vectors with zero $v_0$-coordinate, so $(u_i)_0 \neq 0$ even after clearing $q_{i+1}, \dots, q_{k-1} \neq 0$, ensuring $q_i = 0$.
+Set $V := \Span_{\K}\{x^{[2^m]} : x \in H,\ m \ge 0\} \subseteq \widehat{H}$. For any $x \in H$, $m \ge 0$, and $y \in \gamma_i(H)$ ($i \ge 1$), the restricted adjoint identity gives $[x^{[2^m]}, y] = (\ad x)^{2^m}(y) \in \gamma_{i + 2^m}(H) \subseteq \gamma_{i+1}(H)$ since $2^m \ge 1$. For any $x, y \in H$ and $m, k \ge 0$, we have $[x^{[2^m]}, y^{[2^k]}] = (\ad x)^{2^m}(y^{[2^k]})$. If $m = 0$, this equals $(\ad y)^{2^k}(x) \in \gamma_{2^k + 1}(H) \subseteq [H, H]$; if $m \ge 1$, the first application gives $[x, y^{[2^k]}] = (\ad y)^{2^k}(x) \in \gamma_{2^k + 1}(H) \subseteq [H, H]$, and the remaining $2^m - 1$ applications of $\ad x$ preserve $[H, H]$. Hence $[V, V] \subseteq [H, H] \subseteq H \subseteq V$, so $V$ is a Lie subalgebra containing $H$.
+
+For any $v = \sum_{j=1}^t \lambda_j x_j^{[2^{m_j}]} \in V$, applying $(u + w)^{[2]} = u^{[2]} + w^{[2]} + [u, w]$ repeatedly yields $v^{[2]} = \sum_{j=1}^t \lambda_j^2 x_j^{[2^{m_j + 1}]} + w$, where $w$ is a sum of brackets of elements of $V$ and therefore lies in $[V, V] \subseteq H \subseteq V$. Thus $V$ is closed under $(\cdot)^{[2]}$, so $\widehat{H} = V$. Finally, $\gamma_2(\widehat{H}) = [\widehat{H}, \widehat{H}] = [H, H] = \gamma_2(H)$, and inductively $\gamma_{i+1}(\widehat{H}) = [\widehat{H}, \gamma_i(H)] \subseteq \gamma_{i+1}(H) \subseteq \gamma_{i+1}(\widehat{H})$ for all $i \ge 2$.
 \end{proof}
 
-\begin{theorem}[Computer-assisted negative resolution for $W_1'(3)^{[2]}$]\label{thm:n3-finite}
-\emph{(Exact zero-float Z3 SMT verification; see Section~\ref{sec:scope} and Appendix~\ref{app:verify}.)} Let $L = W_1'(3)^{[2]}$ ($\dim L = 10$).
+\begin{lemma}[Associative $8$th-power toral lift]\label{lem:toral-lift}
+In $L = W_1'(3)^{[2]} \subseteq \Der(\mathcal{O}(1; 3))$, let $U \in L$ satisfy $w := U^{[2]} + U \in L_+ = \Span_{\K}\{e_1, \dots, e_6\}$. Then $t := U^{[8]} = ((U^{[2]})^{[2]})^{[2]} \in L$ is toral ($t^{[2]} = t$) and satisfies $t \equiv U \pmod{L_+}$.
+\end{lemma}
+
+\begin{proof}
+Identify $L$ inside the associative algebra $\End_{\K}(\mathcal{O}(1; 3))$, where $x^{[2]} = x^2$. Then $w = U^2 + U \in L_+$. By induction in characteristic $2$,
+\[
+U^{2^m} = U + w + w^2 + w^4 + \dots + w^{2^{m-1}} \qquad (m \ge 1).
+\]
+Indeed, $U^2 = U + w$, and squaring gives $U^{2^{m+1}} = U^2 + w^2 + w^4 + \dots + w^{2^m} = U + w + w^2 + \dots + w^{2^m}$ since $U$ commutes with $w$ (as $w = U^2 + U$). Every element of $L_+$ strictly raises divided-power degree ($e_i(x^{(a)}) \in \K x^{(a+i)}$ with $i \ge 1$), and $\mathcal{O}(1; 3)$ has maximum degree $7$, so $w^8 = 0$ in $\End_{\K}(\mathcal{O}(1; 3))$. Therefore $t^{[2]} = U^{16} = U^8 + w^8 = U^8 = t$. Since $L_+$ is a restricted subalgebra ($e_1^{[2]} = e_2$, $e_3^{[2]} = e_6$, remaining basis squares $0$), we have $w, w^{[2]}, w^{[4]} \in L_+$, whence $t = U + w + w^{[2]} + w^{[4]} \equiv U \pmod{L_+}$.
+\end{proof}
+
+\begin{theorem}[Unconditional non-decomposability of $W_1'(3)^{[2]}$]\label{thm:n3-allfields}
+\emph{(Purely analytical proof.)} Let $\K$ be an arbitrary field of characteristic $2$ and let $L = W_1'(3)^{[2]}$ ($\dim_{\K} L = 10$). Then:
 \begin{enumerate}
-\item[(a)] \emph{Exhaustive result over $\F_2$:}
+\item[(i)] Every nilpotent subalgebra of $L$ has dimension at most $6$.
+\item[(ii)] Every $6$-dimensional nilpotent subalgebra of $L$ is either $L_+ = \Span_{\K}\{e_1, \dots, e_6\}$ (class $3$) or $K_\lambda = C_L(e_0 + \lambda e_5)$ for some $\lambda \in \K$ (class $4$).
+\item[(iii)] No nilpotent subalgebra of $L$ of dimension $5$ or $6$ contains an element with nonzero $e_{-1}$-coordinate.
+\item[(iv)] $L$ does \emph{not} admit a decomposition $L = N + M$ as the sum of two nilpotent subalgebras over $\K$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first note that it suffices to prove (i) through (iv) over an algebraic closure $\overline{\K}$ of $\K$. For any subalgebras $H, N, M \subseteq L_{\K}$, passing to $\overline{\K}$ preserves dimensions, nilpotency ($\gamma_i(H \otimes_{\K} \overline{\K}) = \gamma_i(H) \otimes_{\K} \overline{\K}$), non-vanishing of the $e_{-1}$-coordinate, and decompositions $L = N + M$. For~(ii), the canonical RREF of $K_\lambda$ with respect to the ordered basis $(e_{-1}, e_0, e_1, e_2, e_3, e_4, e_5, e_6, d_1, d_2)$ contains the unique row $d_1 + \lambda e_3$ (and $L_+$ is defined over $\F_2$); since the RREF is invariant under field extension, $H \otimes_{\K} \overline{\K} = K_\lambda$ implies $\lambda \in \K$ and hence $H = K_\lambda$.
+
+Assume henceforth that $\K$ is algebraically closed of characteristic $2$. By Lemma~\ref{lem:rest-closure}, if $H \subseteq L$ is a nilpotent subalgebra, its restricted closure $\widehat{H}$ is a restricted nilpotent subalgebra containing $H$. Hence it suffices to analyze \emph{restricted} nilpotent subalgebras $H \subseteq L$ with $\dim_{\K} H \ge 4$ (note that if (i) holds and $\dim_{\K} H = 6$, then $\dim_{\K} \widehat{H} \le 6$ forces $H = \widehat{H}$; if $\dim_{\K} H \ge 5$ and $c_{-1}(H) \neq 0$, then $\dim_{\K} \widehat{H} \ge 5$ and $c_{-1}(\widehat{H}) \neq 0$; and if $L = N + M$, then $L = \widehat{N} + \widehat{M}$).
+
+Let $H \subseteq L$ be a restricted nilpotent subalgebra with $\dim_{\K} H \ge 4$. Write $W := W_1(3) = \Span_{\K}\{e_{-1}, e_0, \dots, e_6\}$, $B := H \cap W$, and $r := \dim_{\K} \pi_D(H) \in \{0, 1, 2\}$, where $\pi_D : L \to D = \Span_{\K}\{d_1, d_2\}$ is the projection along $W$. Then $\dim_{\K} H = \dim_{\K} B + r$, so $\dim_{\K} B \ge 2$. By the valuation lemma (Theorem~\ref{thm:w1p}(a)) applied to $B \subseteq W_1(3)$, we must have
+\[
+B \subseteq W_{(0)} = \Span_{\K}\{e_0, \dots, e_6\}.
+\]
+For any subspace $B \subseteq W_{(0)}$, Gaussian elimination shows that $\dim_{\K} B$ equals the number of distinct valuations (leading indices) $\{v(b) : b \in B \setminus \{0\}\} \subseteq \{0, 1, \dots, 6\}$. Observe also the following eigenvalue fact: if $B$ contains an element $h$ with $v(h) = 0$ (scale so $h = e_0 + \sum_{i \ge 1} h_i e_i$), then for every $m \ge 1$ and every $z \in B \cap W_{(m)}$ we have $[h, z] \equiv m z_m e_m \pmod{W_{(m+1)}}$ (since $[e_0, e_m] = (m \bmod 2) e_m$ and $[e_i, e_j] \in W_{(j+1)}$ for $i \ge 1$). Hence $\ad(h)$ preserves $B \cap W_{(m)}$ and $B \cap W_{(m+1)}$ and acts on the quotient $(B \cap W_{(m)})/(B \cap W_{(m+1)})$ as multiplication by $m \bmod 2$. If $m$ is an odd leading index of $B$, this quotient is $1$-dimensional with eigenvalue $1$, contradicting nilpotency of $B$. Therefore:
+\begin{equation}\label{eq:even-only}
+\text{if } 0 \text{ is a leading index of } B, \text{ then all leading indices of } B \text{ lie in } \{0, 2, 4, 6\}.
+\end{equation}
+
+We analyze the three cases $r = 0, 1, 2$.
+
+\medskip
+\noindent\emph{Case $r = 0$.} Here $H = B \subseteq W_{(0)}$ (so $c_{-1}(H) = 0$). If $0$ is a leading index of $B$, then \eqref{eq:even-only} gives $\dim_{\K} H = \dim_{\K} B \le 4$. Otherwise $B \subseteq W_{(1)} = L_+$, so $\dim_{\K} H \le 6$, with equality if and only if $H = L_+$.
+
+\medskip
+\noindent\emph{Case $r = 1$.} Here $\dim_{\K} B = \dim_{\K} H - 1 \ge 3$. Write $\pi_D(H) = \K(\alpha d_1 + \beta d_2)$ and choose $X \in H$ with $\pi_D(X) = \alpha d_1 + \beta d_2$. Since $H$ is restricted, $X^{[2]} \in H$, and by Theorem~\ref{thm:structure}(d),
+\[
+\pi_D(X^{[2]}) = c_{-1}(X)^2 d_1 + \alpha^2 d_2 \in \K(\alpha d_1 + \beta d_2).
+\]
+If $\alpha \neq 0$, then $\beta$ must also be nonzero (else $\alpha^2 d_2 \in \K d_1$ fails). Rescaling so $\beta = 1$, we have in all cases $\pi_D(H) = \K(z d_1 + d_2)$ for a unique $z \in \K$, and choosing $X \in H$ with $\pi_D(X) = z d_1 + d_2$ forces $c_{-1}(X)^2 = z^3$.
+\begin{itemize}
+\item \emph{Subcase $z = 0$.} Here $\pi_D(H) = \K d_2$ and $c_{-1}(X) = 0$, so $c_{-1}(H) = 0$ (since $B \subseteq W_{(0)}$). For any $b \in B$ with $v(b) = m \ge 3$, comparing degrees in $[X, b]$ shows that $[d_2, b]$ has lowest term $b_m e_{m-4}$ while $[e_i, b]$ ($i \ge 0$) has degree $\ge m > m - 4$; thus $v([X, b]) = m - 4$. In particular, $3$ cannot be a leading index of $B$ (else $v([X, b]) = -1$, contradicting $B \subseteq W_{(0)}$). If $0$ is a leading index of $B$, then \eqref{eq:even-only} gives $\dim_{\K} B \le 4$. If $0$ is not a leading index of $B$, then $4$ cannot be a leading index either (since $v([X, b]) = 0$), so the leading indices of $B$ lie in $\{1, 2, 5, 6\}$ and again $\dim_{\K} B \le 4$. Hence $\dim_{\K} H = \dim_{\K} B + 1 \le 5$, with $c_{-1}(H) = 0$.
+\item \emph{Subcase $z \neq 0$.} Set $Y := z^{-2} X \in H$. Then $\pi_D(Y) = z^{-1} d_1 + z^{-2} d_2$ and $c_{-1}(Y)^2 = z^{-4} z^3 = z^{-1}$, so Theorem~\ref{thm:structure}(d) gives $\pi_D(Y^{[2]}) = \pi_D(Y)$, hence $Y^{[2]} + Y \in B \subseteq W_{(0)}$. If $B$ has no valuation-$0$ element, then $Y^{[2]} + Y \in L_+$ already and we set $U := Y$. Otherwise, pick $h \in B$ with $h = e_0 + w$ ($w \in L_+$) and put $U := Y + \alpha h \in H$ for $\alpha \in \K$. Since $h^{[2]} + h \in B \subseteq W_{(0)}$ and $c_0(h^{[2]}) = c_0(h) = 1$, we have $U^{[2]} + U \in B \subseteq W_{(0)}$ and
+\[
+c_0(U^{[2]} + U) = c_0(Y^{[2]} + Y) + \alpha^2 + \alpha\bigl(1 + c_0([Y, h])\bigr).
+\]
+Because $\K$ is algebraically closed, we may choose $\alpha \in \K$ making this vanish, so $U^{[2]} + U \in L_+$. By Lemma~\ref{lem:toral-lift}, $t := U^{[8]} \in H$ is toral and satisfies $t \equiv U \pmod{L_+}$, so $\delta_2(t) = \delta_2(U) = z^{-2} \neq 0$. Because $t \in H$ is toral and $H$ is nilpotent, $\ad(t)|_H$ is both idempotent and nilpotent, hence $\ad(t)|_H = 0$. For any $b \in B$ with $v(b) = m \ge 3$, the bracket $[t, b]$ has unique lowest-degree term $z^{-2} b_m e_{m-4} \neq 0$ (as $d_1, e_{-1}, e_i$ shift degree by at least $-2, -1, 0$ respectively), contradicting $[t, b] = 0$. Thus all leading indices of $B$ lie in $\{0, 1, 2\}$. By \eqref{eq:even-only}, $B$ cannot contain both $0$ and $1$, so $\dim_{\K} B \le 2$ and $\dim_{\K} H = \dim_{\K} B + 1 \le 3$, contradicting $\dim_{\K} H \ge 4$.
+\end{itemize}
+
+\medskip
+\noindent\emph{Case $r = 2$.} Here $\pi_D(H) = D$, so we may pick $X \in H$ with $\pi_D(X) = d_1$ (thus $\delta_1(X) = 1$, $\delta_2(X) = 0$). For any $b \in B$ with $v(b) = m \ge 1$, the term $[d_1, b]$ has lowest term $b_m e_{m-2}$ while $[e_{-1}, b]$ and $[e_i, b]$ ($i \ge 0$) have degree $\ge m - 1 > m - 2$, so $v([X, b]) = m - 2$. Consequently, no odd index $m \in \{1, 3, 5\}$ can be a leading index of $B$ (else $(\ad X)^{(m+1)/2}(b) \in B$ has valuation $-1$, contradicting $B \subseteq W_{(0)}$). Hence all leading indices of $B$ lie in $\{0, 2, 4, 6\}$, giving $\dim_{\K} B \le 4$ and $\dim_{\K} H = \dim_{\K} B + 2 \le 6$.
+
+Since $\dim_{\K} B \ge 2$, $B$ contains an element $b$ with positive even leading index $m \in \{2, 4, 6\}$. Then $h := (\ad X)^{m/2}(b) \in B$ has $v(h) = 0$; scaling, write $h = e_0 + w$ with $w \in L_+$. Then $h^{[2]} = e_0 + w^{[2]} + [e_0, w] \equiv e_0 \pmod{L_+}$, so $h^{[2]} + h \in L_+$. By Lemma~\ref{lem:toral-lift}, $t := h^{[8]} \in H$ is toral and satisfies $t \equiv h \equiv e_0 \pmod{L_+}$. In particular, $t \in B$ has $c_{-1}(t) = 0$ and $c_0(t) = 1$, so by Theorem~\ref{thm:toral}(a), $t$ belongs to Branch~1: $t = t(p, q, s)$ for unique $(p, q, s) \in \K^3$.
+
+Since $t \in H$ is toral and $H$ is nilpotent, $\ad(t)|_H = 0$, so $H \subseteq C_L(t)$ and $B \subseteq C_W(t) := C_L(t) \cap W$. Because $t \equiv e_0 \pmod{L_+}$, we have $[t, e_{2i-1}] \equiv e_{2i-1} \pmod{W_{(2i)}}$ for $i = 0, 1, 2, 3$, so $\rank(\ad(t)|_W) \ge 4$ and $\dim_{\K} C_W(t) \le 4$. Thus $C_W(t) = \Span_{\K}\{t, P_t(e_4), P_t(e_2), P_t(e_6)\}$, where $P_t(e_4) = e_4 + p e_5$, $P_t(e_2) = e_2 + q e_5$, and $P_t(e_6) = e_6$. Direct bracket inspection shows $[P_t(e_2), P_t(e_4)] = [P_t(e_2), P_t(e_6)] = [P_t(e_4), P_t(e_6)] = 0$, so $C_W(t)$ is abelian.
+
+Since both $X$ and $P_t(d_1)$ lie in $C_L(t)$ and have $\pi_D$-projection $d_1$, their difference lies in $C_W(t)$. As $C_W(t)$ is abelian, $\ad(X)$ and $\ad(P_t(d_1))$ induce the same operator on $C_W(t) / \K t$, represented by the matrix $A_3$ of \eqref{eq:A3} (with $c_1 = p$, $c_3 = q$) of characteristic polynomial $x^3 + p^4 x + q^2$. Because $H$ is nilpotent, $B / \K t$ is an $\ad(X)$-invariant subspace of $C_W(t) / \K t$ on which $A_3$ acts nilpotently, so $B / \K t \subseteq \ker(A_3^3)$:
+\begin{itemize}
+\item If $q \neq 0$, then $\det(A_3) = q^2 \neq 0$, so $\ker(A_3^3) = 0$ and $\dim_{\K} B = 1$, contradicting $\dim_{\K} B \ge 2$.
+\item If $q = 0$ and $p \neq 0$, then $\det(x I + A_3) = x(x + p^2)^2$ has root $0$ with algebraic multiplicity $1$, so $\dim_{\K} \ker(A_3^3) = 1$, giving $\dim_{\K} B \le 2$ and $\dim_{\K} H \le 4$. Moreover, $H \subseteq C_L(t(p, 0, s))$.
+\item If $q = 0$ and $p = 0$, then $t = e_0 + s e_5$, so $H \subseteq C_L(e_0 + s e_5) = K_s$ (which satisfies $c_{-1}(K_s) = 0$). In particular, if $\dim_{\K} H = 6$, then $H = K_s$.
+\end{itemize}
+
+\medskip
+\noindent\emph{Deduction of (i), (ii), (iii), and (iv).}
+Statements~(i), (ii), and~(iii) follow immediately by combining Cases~$r = 0, 1, 2$ above (every restricted nilpotent subalgebra of dimension $\ge 5$ either lies in $L_+$, or has $r = 1, z = 0$, or lies in some $K_s$, all of which satisfy $c_{-1} = 0$).
+
+For~(iv), suppose $L = N + M$ with $N, M$ nilpotent subalgebras over the algebraically closed field $\K$. Passing to restricted closures, assume $N$ and $M$ are restricted. Since $e_{-1} \in N + M$, without loss of generality $N$ contains an element with nonzero $e_{-1}$-coordinate. By~(iii), $\dim_{\K} N \le 4$. By~(i) and $\dim_{\K} L = 10$, we must have $\dim_{\K} N = 4$ and $\dim_{\K} M = 6$, so $L = N \oplus M$. By~(ii), either $M = L_+$ or $M = K_\lambda$ for some $\lambda \in \K$. The case $M = L_+$ is excluded by Theorem~\ref{thm:omega}(c).
+
+Finally, assume $M = K_\lambda$. Since $N$ is restricted, $\dim_{\K} N = 4$, and $c_{-1}(N) \neq 0$, Cases~$r = 0, 1, 2$ force $r(N) = 2$ and $N \subseteq C_L(t(p, 0, s))$ for some $p \in \K^\times$ and $s \in \K$ (the subcase $p = q = 0$ is excluded since $c_{-1}(K_s) = 0$). For $t = t(p, 0, s) = e_0 + p e_1 + p^2 e_2 + s e_5$ and any $x \in C_L(t)$, extracting the $e_{-1}$- and $e_3$-coordinates of $[t, x] = 0$ gives (noting $[e_1, e_2] = \binom{5}{2} e_3 = 0$)
+\[
+c_{-1}(x) = p \delta_1(x), \qquad c_3(x) = s \delta_1(x).
+\]
+On the other hand, every $x \in K_\lambda = \Span_{\K}\{e_0 + \lambda e_5, e_2, e_4, e_6, d_1 + \lambda e_3, d_2 + \lambda e_1 + \lambda^2 e_6\}$ satisfies
+\[
+c_{-1}(x) = 0, \qquad c_3(x) = \lambda \delta_1(x).
+\]
+Define the nonzero linear functional $\phi : L \to \K$ ($\phi(e_3) = 1$) by
+\[
+\phi(x) := c_3(x) + \lambda \delta_1(x) + \frac{s + \lambda}{p} c_{-1}(x).
+\]
+Then $\phi|_{K_\lambda} = 0$ and, for every $x \in N \subseteq C_L(t(p, 0, s))$,
+\[
+\phi(x) = s \delta_1(x) + \lambda \delta_1(x) + \frac{s + \lambda}{p}\bigl(p \delta_1(x)\bigr) = 0.
+\]
+Hence $N + K_\lambda \subseteq \ker \phi \subsetneq L$, contradicting $L = N + K_\lambda$.
+\end{proof}
+
+\section{Independent Computer-Assisted Verification and Finite-Field Censuses}\label{sec:n3-finite}
+
+Although Theorem~\ref{thm:n3-allfields} already establishes non-decomposability of $W_1'(3)^{[2]}$ analytically over every field of characteristic $2$, we also perform exact zero-float computer-assisted checks and finite-field censuses over $\F_2$ and $\F_4$ in \texttt{scripts/}\allowbreak\texttt{verify\_}\allowbreak\texttt{zero\_}\allowbreak\texttt{float.py}.
+
+\textbf{Completeness of Normalizer-Extension Enumeration.} Every finite-dimensional nilpotent Lie algebra $H$ of dimension $k + 1 \ge 2$ possesses a $k$-dimensional ideal $I \subset H$ (refine the lower central series of $H$ to a codimension-$1$ subspace containing $[H, H]$). Since $I$ is a nilpotent subalgebra of dimension $k$ and $H \subseteq N_L(I)$ is spanned by $I$ together with any vector representing a $1$-dimensional subspace of $N_L(I)/I$, iterating over all $k$-dimensional nilpotent subalgebras $I \subseteq L$, computing the exact normalizer $N_L(I)$ via Gaussian elimination over $\F_2$, testing $I + \F_2 v$ for nilpotency across all nonzero cosets $\bar{v} \in N_L(I)/I$, and deduplicating by canonical RREF enumerates \emph{every} $(k + 1)$-dimensional nilpotent subalgebra of $L$ over $\F_2$ without heuristics or SAT pivoting assumptions. In particular, finding zero nilpotent subalgebras of dimension $7$ rules out all dimensions $k \ge 7$.
+
+\textbf{Direct-Complement Z3 Encoding.} For a fixed $6$-dimensional subalgebra $B \subseteq L = W_1'(3)^{[2]}$ (in the ordered basis $(e_{-1}, e_0, \dots, e_6, d_1, d_2)$), we select $4$ standard basis indices $C = (c_0, c_1, c_2, c_3)$ such that $B \oplus \Span\{v_{c_0}, \dots, v_{c_3}\} = L$, and parameterize every direct complement $A$ uniquely as
+\[
+A_t = v_{c_t} + \sum_{m=0}^5 x_{t,m} B_m \qquad (0 \le t < 4).
+\]
+This automatically guarantees $\dim A = 4$ and $A \cap B = 0$. Over $\F_2$, each $x_{t,m}$ is a Z3 Boolean (addition is XOR, multiplication is AND). Over $\F_4 = \F_2[\omega]/(\omega^2 + \omega + 1)$, each scalar is a pair $(x_0, x_1)$ of Z3 Booleans encoding $x_0 + x_1 \omega$, with multiplication $(x_0, x_1)(y_0, y_1) = (x_0 y_0 \oplus x_1 y_1,\, x_0 y_1 \oplus x_1 y_0 \oplus x_1 y_1)$. We assert closure $[A_i, A_j] = \sum_{t=0}^3 ([A_i, A_j])_{c_t} A_t$ for all $0 \le i < j < 4$, and nilpotency $\gamma_5(A) = 0$ (all $4$-fold brackets $[A_i, [A_j, [A_k, A_\ell]]] = 0$, necessary and sufficient for any $4$-dimensional Lie algebra). All Z3 queries assert exact termination status in $\{\texttt{sat}, \texttt{unsat}\}$ (zero \texttt{unknown} results), and the exact Z3 version string and per-query statuses are recorded in \texttt{data/}\allowbreak\texttt{verification\_}\allowbreak\texttt{results.json}.
+
+\begin{theorem}[Computer-assisted $\F_2$ census and $\F_4$ complement checks for $W_1'(3)^{[2]}$]\label{thm:n3-finite}
+\emph{(Exact zero-float normalizer-extension, canonical RREF, and Z3 SMT verification.)} Let $L = W_1'(3)^{[2]}$ ($\dim L = 10$).
+\begin{enumerate}
+\item[(a)] \emph{Exhaustive census over $\F_2$:}
   \begin{enumerate}
-  \item[(i)] Every nilpotent subalgebra of $L$ over $\F_2$ has dimension at most $6$.
-  \item[(ii)] No nilpotent subalgebra of $L$ over $\F_2$ of dimension $5$ or $6$ contains an element with nonzero $e_{-1}$-coordinate (whereas dimension $4$ occurs).
-  \item[(iii)] Over $\F_2$, there are exactly $21$ closed $6$-dimensional subalgebras of $L$ avoiding $e_{-1}$ (i.e., contained in $\Span_{\F_2}\{e_0, \dots, e_6, d_1, d_2\}$). Exactly $3$ of these are nilpotent:
+  \item[(i)] The exact counts of nilpotent subalgebras of $L$ over $\F_2$ (computed by successive normalizer extensions and canonical RREF) are:
+  \[
+  \begin{array}{c|rrrrrrr}
+  \dim & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\ \hline
+  \text{all} & 1023 & 1835 & 691 & 135 & 33 & 3 & 0 \\
+  \text{with } c_{-1} \neq 0 & 512 & 1056 & 224 & 8 & 0 & 0 & 0
+  \end{array}
+  \]
+  Hence there are no nilpotent subalgebras of dimension $\ge 7$, and none of dimension $5$ or $6$ with nonzero $e_{-1}$-coordinate.
+  \item[(ii)] Canonical RREF enumeration (with \texttt{model\_completion=True} in every blocking clause) over all $\binom{9}{6}$ pivot patterns in $\Span_{\F_2}\{e_0, \dots, e_6, d_1, d_2\}$ finds exactly $21$ closed $6$-dimensional subalgebras avoiding $e_{-1}$, of which exactly $3$ are nilpotent:
   \[
   K_0 = C_L(e_0) \ (\cl = 4), \qquad
   K_1 = C_L(e_0 + e_5) \ (\cl = 4), \qquad
   L_+ = \Span_{\F_2}\{e_1, \dots, e_6\} \ (\cl = 3).
   \]
-  \item[(iv)] None of $K_0, K_1, L_+$ admits a $4$-dimensional nilpotent complement $A$ in $L$ over $\F_2$.
-  \item[(v)] Consequently, $W_1'(3)^{[2]}$ does \emph{not} admit a decomposition $L = N + M$ as the sum of two nilpotent subalgebras over $\F_2$.
+  \item[(iii)] Z3 returns $\texttt{unsat}$ for the existence of a $4$-dimensional nilpotent direct complement to each of $K_0, K_1, L_+$ over $\F_2$.
   \end{enumerate}
-\item[(b)] \emph{Partial result over $\F_4$:} Properties~(i), (ii), and~(iv) also hold over $\F_4$. In particular, no nilpotent subalgebra of $L$ over $\F_4$ has dimension $7$ or more, none of dimension $5$ or $6$ contains an element with nonzero $e_{-1}$-coordinate, and none of $K_0, K_1, L_+$ admits a $4$-dimensional nilpotent complement over $\F_4$. (Full enumeration of all $6$-dimensional nilpotent subalgebras avoiding $e_{-1}$ over $\F_4$ is not performed in this work.)
+\item[(b)] \emph{Complement checks over $\F_4 = \F_2[\omega]/(\omega^2 + \omega + 1)$:} Z3 returns $\texttt{unsat}$ for the existence of a $4$-dimensional nilpotent direct complement to each of $\{K_0, K_1, L_+\}$ over $\F_4$.
 \end{enumerate}
 \end{theorem}
 
-\begin{proof}[Deduction of (a)(v) from (a)(i) to (iv)]
-Suppose $L = N + M$ over $\F_2$ with $N, M$ nilpotent subalgebras. Since $e_{-1} \in N + M$, without loss of generality $N$ contains an element with nonzero $e_{-1}$-coordinate. By~(a)(ii), $\dim_{\F_2} N \le 4$. Since $\dim_{\F_2} L = 10$, we have $\dim_{\F_2} M \ge 10 - \dim_{\F_2} N \ge 6$. By~(a)(i), $\dim_{\F_2} M = 6$ and $\dim_{\F_2} N = 4$, so $L = N \oplus M$. By~(a)(ii), $M$ contains no element with nonzero $e_{-1}$-coordinate, so by~(a)(iii), $M \in \{K_0, K_1, L_+\}$. Then $N$ is a $4$-dimensional nilpotent complement to $M$, contradicting~(a)(iv).
-\end{proof}
-
 \begin{remark}[Consistency with Theorem~\ref{thm:toral} over $\F_2$ and $\F_4$]
-In pure Python (without Z3), we independently enumerated all $1023$ nonzero vectors of $W_1'(3)^{[2]}$ over $\F_2$: exactly $16 = 2^4$ are toral, and exactly $2$ ($e_0$ and $e_0 + e_5$) have nilpotent centralizers, matching Theorem~\ref{thm:toral}. By Theorem~\ref{thm:toral}(a), over $\F_4$ there are exactly $4^3 + 3 \cdot 4^3 = 4^4 = 256$ nonzero toral elements, of which exactly $4$ ($e_0 + \lambda e_5$, $\lambda \in \F_4$) have nilpotent centralizers.
+In pure Python (without Z3), enumerating all $1023$ nonzero vectors of $W_1'(3)^{[2]}$ over $\F_2$ yields exactly $16 = 2^4$ toral elements and exactly $2$ ($e_0$ and $e_0 + e_5$) with nilpotent centralizers, matching Theorem~\ref{thm:toral}. By Theorem~\ref{thm:toral}(a), over $\F_4$ there are exactly $4^3 + 3 \cdot 4^3 = 4^4 = 256$ nonzero toral elements, of which exactly $4$ ($e_0 + \lambda e_5$, $\lambda \in \F_4$) have nilpotent centralizers.
 \end{remark}
 
 \begin{table}[ht]
 \centering
-\caption{Exact structural invariants of $W_1'(n)^{[2]}$ verified for $n = 2, \dots, 6$ (Theorem~\ref{thm:omega}; Theorem~\ref{thm:structure} covers $n = 2, \dots, 5$).}
+\caption{Exact structural invariants of $W_1'(n)^{[2]}$: all-$n$ analytical formulas are given by Theorems~\ref{thm:structure} and~\ref{thm:omega} (except $\cl(L_+) = 2n - 3$, which is verified computationally here for $n = 2, \dots, 6$).}
 \label{tab:invariants}
 \begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
@@ -452,33 +574,35 @@ $n$ & $\dim W_1'(n)$ & $\dim L$ & $\dim L_0$ & $\cl(L_0)$ & $\dim L_+$ & $\cl(L_
 
 \section{Conclusion}
 
-We have given a negative answer to Zusmanovich's 2016 question on two-nilpotent decompositions of $W_1'(n)^{[2]}$ at the very first case beyond Petravchuk's $n = 2$ example, establishing via exact zero-float Z3 SMT and canonical RREF verification that $W_1'(3)^{[2]}$ ($\dim = 10$) admits no decomposition $N + M$ into two nilpotent subalgebras over $\F_2$ (Theorem~\ref{thm:n3-finite}(a)), together with partial verification over $\F_4$ (Theorem~\ref{thm:n3-finite}(b)). Independently of any computer assistance, and over every field $\K$ of characteristic $2$, we established the exact structure and $[2]$-map of $W_1'(n)^{[2]}$ for all $n \ge 2$ (Theorem~\ref{thm:structure}), proved that $W_1'(n)$ itself never decomposes as $N + M$ for any $n \ge 2$ (Theorem~\ref{thm:w1p}), proved via the rank-$(2^{n-1}+2)$ alternating form $\omega_n$ that every Cartan subalgebra $K_\lambda = C_L(e_0 + \lambda e_{2^n-3}) \cong L_0$ admits no abelian complement for all $n \ge 3$ and that $L_+$ admits no direct nilpotent complement for all $n \ge 2$ (Theorem~\ref{thm:omega}), and completely classified all nonzero toral elements and nilpotent toral centralizers of $W_1'(3)^{[2]}$ (Theorem~\ref{thm:toral}). The general question of whether $W_1'(n)^{[2]} \neq N + M$ holds for all $n \ge 4$ or for $n = 3$ over arbitrary extensions of $\F_2$ is not resolved here.
+We have resolved Zusmanovich's 2016 question (Section~2, Question~3 of~\cite{Zus2016}) negatively at the first case beyond Petravchuk's $5$-dimensional $n = 2$ counterexample, proving \emph{purely analytically over every field $\K$ of characteristic $2$} that $W_1'(3)^{[2]}$ ($\dim_{\K} = 10$) admits no decomposition $N + M$ into the sum of two nilpotent subalgebras (Theorem~\ref{thm:n3-allfields}). In addition, over every field $\K$ of characteristic $2$, we recorded the coordinate realization and $[2]$-map of $W_1'(n)^{[2]}$ for all $n \ge 2$ (Theorem~\ref{thm:structure}), proved that $W_1'(n)$ itself never decomposes as $N + M$ for any $n \ge 2$ (Theorem~\ref{thm:w1p}), proved via the adapted alternating form $\widetilde{\omega}_\lambda$ that every Cartan subalgebra $K_\lambda = C_L(e_0 + \lambda e_{2^n-3}) \cong L_0$ admits no abelian complement for all $n \ge 3$ (Theorem~\ref{thm:omega}(b)), proved via an adjoint-eigenvalue argument that $L_+$ admits no direct nilpotent complement for all $n \ge 2$ (Theorem~\ref{thm:omega}(c)), and gave an explicit coordinate exhaustion of toral elements and nilpotent toral centralizers of $W_1'(3)^{[2]}$ (Theorem~\ref{thm:toral}). Our exact normalizer-extension census, canonical RREF enumeration, and Z3 complement checks independently confirm the $n = 3$ bounds over $\F_2$ and the complement exclusions over $\F_4$. The general question of whether $W_1'(n)^{[2]} \neq N + M$ holds for all $n \ge 4$ remains open.
 
 \appendix
 
 \section{Verification Architecture and Lean~4.36.0 Audit}\label{app:verify}
 
-All computational artifacts are archived in the accompanying MIT repository with LF line endings and SHA-256 checksums in \texttt{SHA256SUMS}.
+All computational artifacts are archived in the accompanying MIT repository with LF line endings and SHA-256 checksums in \texttt{SHA256SUMS} (which verify artifact integrity relative to the reference digest).
 
-\subsection{Exact Zero-Float Python and SMT Verification}
+\subsection{Exact Zero-Float Python, SymPy, and Z3 Verification}
 \begin{sloppypar}
 \begin{itemize}
-\item \texttt{scripts/verify\_\allowbreak zero\_float.py} and \texttt{src/zassenhaus\_char2.py}: both pass an AST audit returning $(0, 0, 0)$ (zero \texttt{float()} calls, zero floating-point literals, zero floating-point \texttt{math} calls). The script checks Theorem~\ref{thm:structure} against operator commutators and squares on $\mathcal{O}(1; n)$ for $n = 2, 3, 4, 5$ (and Jacobi on all basis triples for $n = 2, 3, 4$), checks Theorem~\ref{thm:w1p} shift relations for $n = 2, \dots, 5$ and the complete $\F_2$ census of $W_1'(2)^{[2]}$ (Proposition~\ref{prop:n2-census}), checks Theorem~\ref{thm:omega} ranks and classes for $n = 2, \dots, 6$ and symbolic $K_\lambda \cong L_0$ over $\F_2[\lambda]$ for $n = 3, 4, 5$, checks Theorem~\ref{thm:toral} symbolically over $\F_2[a, c_1, c_3, c_5]$, and runs the Z3 SMT proofs of Theorem~\ref{thm:n3-finite} over $\F_2$ and $\F_4$ (using \texttt{model\_completion=True} in all blocking clauses). All outputs are written to \texttt{data/verification\_results.json}.
-\item \texttt{scripts/hp\_\allowbreak check.py}: checks dimension, rank, and isotropic-ceiling identities at 50 decimal digits of precision using \texttt{mpmath} against \texttt{data/verification\_results.json}.
-\item \texttt{tests/test\_\allowbreak zassenhaus.py}: \texttt{pytest -W error -v} unit tests covering Lucas identities, $[2]$-map axioms, Petravchuk's $n = 2$ decomposition, the three $6$-dimensional nilpotent subalgebras at $n = 3$, and JSON certificate consistency ($6$ passed).
-\item \texttt{scripts/check\_tex\_parity.py}: parses Table~\ref{tab:invariants} and Proposition~\ref{prop:n2-census} directly from \texttt{paper/main.tex} and verifies parity with \texttt{data/verification\_results.json}, plus checks formatting constraints.
+\item \texttt{scripts/}\allowbreak\texttt{verify\_}\allowbreak\texttt{zero\_}\allowbreak\texttt{float.py} and \texttt{src/}\allowbreak\texttt{zassenhaus\_}\allowbreak\texttt{char2.py}: both pass an AST check returning $(0, 0, 0)$ for \texttt{float()} calls, float literals, and listed \texttt{math} floating-point attributes (this check does not formally certify third-party dependencies). The script verifies Theorem~\ref{thm:structure} against operator commutators and squares on $\mathcal{O}(1; n)$ ($n = 2, \dots, 5$) and Jacobi on all basis triples ($n = 2, 3, 4$); Theorem~\ref{thm:w1p} shift relations ($n = 2, \dots, 5$) and the $\F_2$ census of $W_1'(2)^{[2]}$ (Proposition~\ref{prop:n2-census}); Theorem~\ref{thm:omega} ranks, corrected radical $\ker(\omega_n)$, $\dim \pi_{V_n}(K_\lambda)$, $\widetilde{\omega}_\lambda$, and symbolic $K_\lambda \cong L_0$ over $\F_2[\lambda]$ ($n = 3, 4, 5$); Theorem~\ref{thm:toral} symbolically over $\F_2[a, c_1, c_3, c_5]$; the key symbolic identities of Theorem~\ref{thm:n3-allfields} ($C_W(t)$ abelian, $[t(p,0,s), x]_{e_{-1}, e_3}$, $K_\lambda$ equations, and $c_{-1}(h^{[2]}) = 0, c_0(h^{[2]}) = 1$); and the normalizer-extension census, canonical RREF enumeration, and Z3 direct-complement checks of Theorem~\ref{thm:n3-finite} (writing exact Z3 version and statuses to \texttt{data/}\allowbreak\texttt{verification\_}\allowbreak\texttt{results.json}).
+\item \texttt{tests/}\allowbreak\texttt{test\_}\allowbreak\texttt{zassenhaus.py}: \texttt{pytest -W error -v} unit tests covering bitwise binomial identities, $[2]$-map axioms, Petravchuk's $n = 2$ decomposition, the three $6$-dimensional nilpotent subalgebras at $n = 3$, and JSON certificate consistency.
+\item \texttt{scripts/}\allowbreak\texttt{check\_}\allowbreak\texttt{tex\_}\allowbreak\texttt{parity.py}: parses Table~\ref{tab:invariants} and Proposition~\ref{prop:n2-census} directly from \texttt{paper/main.tex} and verifies parity with \texttt{data/}\allowbreak\texttt{verification\_}\allowbreak\texttt{results.json}, plus checks formatting constraints.
 \end{itemize}
-
 \end{sloppypar}
-\subsection{Pure-\texorpdfstring{\texttt{Init}}{Init} Lean~4.36.0 Formalization and Verbatim Axiom Audit}\label{app:lean}
 
-The directory \texttt{lean/} contains a Pure-\texttt{Init} Lean~4.36.0 project (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, built with \texttt{warningAsError = true} and independently re-checked via \texttt{lake env leanchecker --fresh ZassenhausChar2}). Notice precisely what is and is not formalized:
+\subsection{Numerical Consistency Check (Separate Category)}
+The script \texttt{scripts/}\allowbreak\texttt{hp\_}\allowbreak\texttt{check.py} evaluates dimension, rank, and isotropic-ceiling arithmetic identities at $50$ decimal digits of precision using \texttt{mpmath} against \texttt{data/}\allowbreak\texttt{verification\_}\allowbreak\texttt{results.json}. It is purely a numerical consistency check and is separate from the exact algebraic computations above.
+
+\subsection{Pure-\texorpdfstring{\texttt{Init}}{Init} Lean~4.36.0 Formalization and Axiom Summary}\label{app:lean}
+
+The directory \texttt{lean/} contains a Pure-\texttt{Init} Lean~4.36.0 project (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, built with \texttt{warningAsError = true} and re-checked via \texttt{lake env} \texttt{leanchecker --fresh} \texttt{ZassenhausChar2}). Precisely:
 \begin{itemize}
-\item \textbf{Formalized in Lean:} All-$n$ Lucas mod-$2$ binomial parity lemmas, dimension identities, rank/isotropic gap inequalities, abstract \texttt{Char2Ring} identities including Branch~1 torality, Branch~1 characteristic polynomial $x^3 + c_1^4 x + c_3^2$ and domain nilpotency criterion, Branch~2 characteristic polynomial $x^3 + 1$ and $\tr(M_3^3) = 1$, and concrete $\F_2$ kernel-reduced (\texttt{decide}) certificates for $W_1'(2)^{[2]}$ (Jacobi, Petravchuk decomposition), $W_1'(3)^{[2]}$ (antisymmetry, non-membership of $e_6, d_1, d_2$ in $[L, L]$, exact $\omega_3$ formula, $K_0$, $K_1 \cong K_0$, $L_+$ brackets), and Branch~2 \texttt{F\_2} eigenvector checks over \texttt{f2Ring}.
-\item \textbf{Not formalized in Lean:} The general-$n$ derivation-algebra realization and Jacobi identity (Theorem~\ref{thm:structure}), the valuation lemma for $W_1'(n)$ (Theorem~\ref{thm:w1p}), the full $n \ge 3$ isomorphism $K_\lambda \cong L_0$ (Theorem~\ref{thm:omega}(b)), the full symbolic Branch~2 eigenvector identity over an arbitrary \texttt{Char2Ring} (checked symbolically in SymPy and in Lean over \texttt{f2Ring}), and the Z3 SMT exhaustions of Theorem~\ref{thm:n3-finite}.
+\item \textbf{Formalized in Lean:} All-$n$ parity lemmas for the bitwise function \texttt{binomMod2} (defined directly as \texttt{if Nat.ble k n \&\& (n \&\&\& k == k) then 1 else 0}; equivalence with ordinary \texttt{Nat.choose n k \% 2} is \emph{not} formalized in Lean), dimension/rank/isotropic inequalities, abstract \texttt{Char2Ring} identities (Branch~1 torality, $x^3 + c_1^4 x + c_3^2$ and domain nilpotency criterion, Branch~2 $x^3 + 1$ and $\tr(M_3^3) = 1$), and concrete $\F_2$ kernel-reduced (\texttt{decide}) certificates for $W_1'(2)^{[2]}$ and $W_1'(3)^{[2]}$ (including $K_0$, $K_1 \cong K_0$, $L_+$ brackets, $\omega_3$, and Branch~2 $\F_2$ eigenvector checks).
+\item \textbf{Not formalized in Lean:} Equivalence of \texttt{binomMod2} with ordinary binomial coefficients, the general-$n$ realization and Jacobi identity (Theorem~\ref{thm:structure}), Theorems~\ref{thm:w1p}, \ref{thm:omega}(b)-(c) in general $n$, \ref{thm:n3-allfields}, the symbolic Branch~2 eigenvector identity over an arbitrary \texttt{Char2Ring}, and the Z3 SMT runs of Theorem~\ref{thm:n3-finite}.
 \end{itemize}
 
-All $60$ audited declarations in \texttt{lean/AuditAxioms.lean} are free of \texttt{sorryAx}, \texttt{Lean.ofReduceBool}, and \texttt{Lean.trustCompiler}. The verbatim axiom audit table appears below:
+All $60$ declarations audited in \texttt{lean/AuditAxioms.lean} are free of \texttt{sorryAx}, \texttt{Lean.ofReduceBool}, and \texttt{Lean.trustCompiler}:
 \begin{raggedright}\small
 \begin{itemize}
 \item \textbf{No axioms (15):} \texttt{rank\_gap\_sharp\_n2}, \texttt{iso\_ceiling\_sharp\_n2}, \texttt{Char2Ring.zero\_add}, \texttt{Char2Ring.zero\_mul}, \texttt{Char2Ring.one\_mul}, \texttt{Char2Ring.right\_distrib}, \texttt{Char2Ring.sq\_add}, \texttt{Char2Ring.add\_eq\_zero\_iff}, \texttt{Char2Ring.branch1\_charpoly\_eq}, \texttt{Char2Ring.branch2\_charpoly\_eq}, \texttt{branch2\_eig\_x5\_eq\_one}, \texttt{branch2\_a1\_all\_F2\_toral}, \texttt{branch2\_t1\_centralizes\_u06\_F2}, \texttt{branch2\_t1\_centralizes\_eig\_F2}, \texttt{branch2\_eigenvector\_F2}.
@@ -489,6 +613,8 @@ All $60$ audited declarations in \texttt{lean/AuditAxioms.lean} are free of \tex
 \end{raggedright}
 
 \begin{thebibliography}{9}
+\bibitem{KrutovLebedev2018} A.~Krutov and A.~Lebedev, On gradings modulo $2$ of simple Lie algebras in characteristic $2$, \emph{SIGMA Symmetry Integrability Geom.\ Methods Appl.}\ \textbf{14} (2018), Paper~130, 27~pp.; \texttt{arXiv:1711.00638}.
+\bibitem{LancellottiWeigel2015} B.~Lancellotti and T.~Weigel, The projective indecomposable modules for the restricted Zassenhaus algebras in characteristic $2$, \emph{Arch.\ Math.\ (Basel)} \textbf{104} (2015), no.~4, 333-340; \texttt{arXiv:1409.4310}.
 \bibitem{Pan1990} V.~V.~Panyukov, On the solubility of Lie algebras of positive characteristic, \emph{Uspekhi Mat.\ Nauk} \textbf{45} (1990), no.~4, 163-164 (Russian); English transl.\ \emph{Russian Math.\ Surveys} \textbf{45} (1990), no.~4, 181-182.
 \bibitem{Pet1988} A.~P.~Petravchuk, Lie algebras which can be decomposed into the sum of an abelian subalgebra and a nilpotent subalgebra, \emph{Ukrain.\ Mat.\ Zh.}\ \textbf{40} (1988), 385-388 (Russian); English transl.\ \emph{Ukrainian Math.\ J.}\ \textbf{40} (1988), 331-334.
 \bibitem{Strade2004} H.~Strade, \emph{Simple Lie Algebras over Fields of Positive Characteristic. Vol.~I. Structure Theory}, De Gruyter Expositions in Mathematics \textbf{38}, Berlin, 2004.

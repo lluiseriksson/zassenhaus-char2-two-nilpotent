@@ -158,7 +158,7 @@ class ZassenhausEnv:
 
     def rref_canonical(self, vs: list[int]) -> tuple[int, ...]:
         piv = self.span_pivots(vs)
-        keys = sorted(piv.keys(), reverse=True)
+        keys = sorted(piv.keys())
         rb: dict[int, int] = {}
         for k in keys:
             v = piv[k]

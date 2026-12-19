@@ -89,6 +89,34 @@ def test_verification_json_present_and_clean() -> None:
     assert d["theorem2"]["n2_census_F2"]["pairs_3_2"] == 6
     assert d["theorem2"]["n2_census_F2"]["pairs_3_3"] == 0
     assert d["theorem4"]["branch2_tr_M3"] == 1
+    assert d["theorem4"]["n3_allfields_CW_abelian_verified"] is True
+    assert d["theorem4"]["n3_allfields_phi_equations_verified"] is True
+    assert d["theorem3"]["3"]["omega_tilde_verified"] is True
+    assert d["theorem3"]["3"]["dim_pi_V_K0"] == 2
+    assert d["theorem3"]["3"]["dim_pi_V_K1"] == 4
+    assert d["theorem3"]["4"]["dim_pi_V_K1"] == 5
+    assert d["theorem5"]["solver_encoding"] == "normalizer_extension_and_direct_complement"
     assert d["theorem5"]["F2_decomposition_exists"] is False
     assert d["theorem5"]["F2_num_closed_dim6_avoid_em1"] == 21
     assert d["theorem5"]["F2_num_nilp_dim6_avoid_em1"] == 3
+    assert d["theorem5"]["F2_nilp_census_all"] == {
+        "1": 1023,
+        "2": 1835,
+        "3": 691,
+        "4": 135,
+        "5": 33,
+        "6": 3,
+        "7": 0,
+    }
+    assert d["theorem5"]["F2_nilp_census_with_em1"] == {
+        "1": 512,
+        "2": 1056,
+        "3": 224,
+        "4": 8,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+    }
+    assert d["theorem5"]["F4_K0_K1_Lp_complement_exists"] is False
+    for status in d["theorem5"]["solver_statuses"].values():
+        assert status in ("sat", "unsat")
